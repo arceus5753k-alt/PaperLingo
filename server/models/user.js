@@ -54,6 +54,10 @@ const userSchema = new mongoose.Schema(
             type: Date,
             default: null,
         },
+        verificationOTPAttempts: {
+            type: Number,
+            default: 0,
+        },
         resetOTP: {
             type: String,
             default: null,

@@ -3,8 +3,10 @@ const {
     generateChatResponse,
 } = require("../controllers/chatController");
 
+const { protect } = require("../middleware/authMiddleware");
+
 const router = express.Router();
 
-router.post("/", generateChatResponse);
+router.post("/", protect, generateChatResponse);
 
 module.exports = router;

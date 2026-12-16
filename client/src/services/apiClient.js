@@ -23,4 +23,20 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// If the login token is expired or invalid, send the user back to sign in.
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isLogin = error.config?.url?.includes("/auth/login");
+
+    if (error.response?.status === 401 && !isLogin) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.assign("/signin");
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default apiClient;

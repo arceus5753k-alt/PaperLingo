@@ -6,6 +6,8 @@ const User = require("../models/user");
 const { sendOTPEmail } = require("../utils/sendEmail");
 
 const MAX_OTP_ATTEMPTS = 5;
+const OTP_TTL_MS = 10 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 30 * 1000;
 
 function generateOTP() {
   return crypto.randomInt(100000, 1000000).toString();
@@ -23,11 +25,59 @@ function generateToken(user) {
   );
 }
 
+// True if a code was sent for this account in the last 30 seconds.
+function sentRecently(expires) {
+  return Boolean(expires) && Date.now() < expires.getTime() - OTP_TTL_MS + RESEND_COOLDOWN_MS;
+}
 
+// type is "verify" or "reset"
+function otpFields(type) {
+  const prefix = type === "verify" ? "verificationOTP" : "resetOTP";
+  return { code: prefix, expires: `${prefix}Expires`, attempts: `${prefix}Attempts` };
+}
 
+// Saves a new code and emails it. If the email fails, the code is cleared
+// so the user can retry immediately.
+async function issueOTP(user, type) {
+  const fields = otpFields(type);
+  const otp = generateOTP();
 
+  user[fields.code] = otp;
+  user[fields.expires] = new Date(Date.now() + OTP_TTL_MS);
+  user[fields.attempts] = 0;
+  await user.save();
 
+  try {
+    await sendOTPEmail(user.email, otp, type);
+  } catch (error) {
+    user[fields.code] = null;
+    user[fields.expires] = null;
+    await user.save();
+    throw error;
+  }
+}
 
+// Counts the attempt in a single database operation, so parallel requests
+// cannot get more than MAX_OTP_ATTEMPTS guesses. Returns the user or null.
+async function checkOTP(email, otp, type) {
+  const fields = otpFields(type);
+
+  const user = await User.findOneAndUpdate(
+    {
+      email,
+      [fields.code]: { $ne: null },
+      [fields.expires]: { $gt: new Date() },
+      [fields.attempts]: { $not: { $gte: MAX_OTP_ATTEMPTS } },
+    },
+    { $inc: { [fields.attempts]: 1 } },
+    { new: true }
+  );
+
+  return user && user[fields.code] === String(otp).trim() ? user : null;
+}
+
+const INVALID_CODE_MESSAGE =
+  "Invalid or expired code. After 5 wrong tries, request a new one.";
 
 const registerUser = async (req, res) => {
   try {
@@ -37,57 +87,63 @@ const registerUser = async (req, res) => {
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
-
-    const existingEmail = await User.findOne({ email: normalizedEmail });
-
-    if (existingEmail) {
-      if (existingEmail.isVerified) {
-        return res.status(400).json({ message: "Email already registered" });
-      }
-
-      
-
-      const otp = generateOTP();
-
-      existingEmail.verificationOTP = otp;
-      existingEmail.verificationOTPExpires = new Date(Date.now() + 10 * 60 * 1000);
-
-      await existingEmail.save();
-      await sendOTPEmail(normalizedEmail, otp, "verify");
-
-      return res.status(200).json({
-        message: "Account already exists but is not verified. New OTP sent.",
-        requiresVerification: true,
-        email: normalizedEmail,
+    if (String(password).length < 6) {
+      return res.status(400).json({
+        message: "Password must contain at least 6 characters",
       });
     }
 
-    const existingUsername = await User.findOne({ username: username.trim() });
-
-    if (existingUsername) {
-      return res.status(400).json({ message: "Username already exists" });
+    if (!(Number(age) > 0)) {
+      return res.status(400).json({ message: "Please enter a valid age" });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const otp = generateOTP();
+    const normalizedEmail = email.toLowerCase().trim();
+    const cleanUsername = username.trim();
 
-    const user = new User({
+    const existingEmail = await User.findOne({ email: normalizedEmail });
+
+    if (existingEmail && existingEmail.isVerified) {
+      return res.status(400).json({ message: "Email already registered" });
+    }
+
+    const usernameOwner = await User.findOne({ username: cleanUsername });
+
+    if (usernameOwner && usernameOwner.email !== normalizedEmail) {
+      // Free a username held by a signup that was never verified.
+      const abandoned =
+        !usernameOwner.isVerified &&
+        usernameOwner.verificationOTPExpires &&
+        usernameOwner.verificationOTPExpires < new Date();
+
+      if (!abandoned) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+
+      await User.deleteOne({ _id: usernameOwner._id, isVerified: false });
+    }
+
+    const details = {
       name: name.trim(),
-      username: username.trim(),
+      username: cleanUsername,
       age: Number(age),
-      email: normalizedEmail,
-      password: hashedPassword,
-      isVerified: false,
-      verificationOTP: otp,
-      verificationOTPExpires: new Date(Date.now() + 10 * 60 * 1000),
-    });
+      password: await bcrypt.hash(password, 10),
+    };
 
-    await user.save();
-    await sendOTPEmail(normalizedEmail, otp, "verify");
+    // An unverified account is updated with the latest details and password.
+    const user =
+      existingEmail ||
+      new User({ email: normalizedEmail, isVerified: false });
 
-    return res.status(201).json({
-      message: "Registration successful. OTP sent to your email.",
+    user.set(details);
+
+    if (sentRecently(user.verificationOTPExpires)) {
+      await user.save();
+    } else {
+      await issueOTP(user, "verify");
+    }
+
+    return res.status(existingEmail ? 200 : 201).json({
+      message: "OTP sent to your email.",
       requiresVerification: true,
       email: normalizedEmail,
     });
@@ -99,12 +155,6 @@ const registerUser = async (req, res) => {
   }
 };
 
-
-
-
-
-
-
 const verifyEmail = async (req, res) => {
   try {
     const { email, otp } = req.body;
@@ -113,36 +163,16 @@ const verifyEmail = async (req, res) => {
       return res.status(400).json({ message: "Email and OTP are required" });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    const user = await checkOTP(email.toLowerCase().trim(), otp, "verify");
 
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    if (user.isVerified) {
-      return res.status(400).json({ message: "Email is already verified" });
-    }
-
-    if (!user.verificationOTP) {
-      return res.status(400).json({
-        message: "No OTP found. Please request a new OTP.",
-      });
-    }
-
-    if (!user.verificationOTPExpires || user.verificationOTPExpires < new Date()) {
-      return res.status(400).json({
-        message: "OTP has expired. Please request a new OTP.",
-      });
-    }
-
-    if (user.verificationOTP !== otp.toString()) {
-      return res.status(400).json({ message: "Invalid OTP" });
+      return res.status(400).json({ message: INVALID_CODE_MESSAGE });
     }
 
     user.isVerified = true;
     user.verificationOTP = null;
     user.verificationOTPExpires = null;
-
+    user.verificationOTPAttempts = 0;
     await user.save();
 
     return res.status(200).json({ message: "Email verified successfully" });
@@ -151,12 +181,6 @@ const verifyEmail = async (req, res) => {
     return res.status(500).json({ message: "Could not verify email" });
   }
 };
-
-
-
-
-
-
 
 const resendVerificationOTP = async (req, res) => {
   try {
@@ -176,13 +200,13 @@ const resendVerificationOTP = async (req, res) => {
       return res.status(400).json({ message: "Email is already verified" });
     }
 
-    const otp = generateOTP();
+    if (sentRecently(user.verificationOTPExpires)) {
+      return res.status(429).json({
+        message: "Please wait 30 seconds before requesting a new code.",
+      });
+    }
 
-    user.verificationOTP = otp;
-    user.verificationOTPExpires = new Date(Date.now() + 10 * 60 * 1000);
-
-    await user.save();
-    await sendOTPEmail(user.email, otp, "verify");
+    await issueOTP(user, "verify");
 
     return res.status(200).json({ message: "New OTP sent successfully" });
   } catch (error) {
@@ -190,12 +214,6 @@ const resendVerificationOTP = async (req, res) => {
     return res.status(500).json({ message: "Could not send OTP" });
   }
 };
-
-
-
-
-
-
 
 const loginUser = async (req, res) => {
   try {
@@ -246,12 +264,6 @@ const loginUser = async (req, res) => {
   }
 };
 
-
-
-
-
-
-
 const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -262,17 +274,8 @@ const forgotPassword = async (req, res) => {
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });
 
-    
-
-    if (user && user.isVerified) {
-      const otp = generateOTP();
-
-      user.resetOTP = otp;
-      user.resetOTPExpires = new Date(Date.now() + 10 * 60 * 1000);
-      user.resetOTPAttempts = 0;
-
-      await user.save();
-      await sendOTPEmail(user.email, otp, "reset");
+    if (user && user.isVerified && !sentRecently(user.resetOTPExpires)) {
+      await issueOTP(user, "reset");
     }
 
     return res.status(200).json({
@@ -284,12 +287,6 @@ const forgotPassword = async (req, res) => {
   }
 };
 
-
-
-
-
-
-
 const verifyResetOTP = async (req, res) => {
   try {
     const { email, otp } = req.body;
@@ -298,45 +295,16 @@ const verifyResetOTP = async (req, res) => {
       return res.status(400).json({ message: "Email and OTP are required" });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    const user = await checkOTP(email.toLowerCase().trim(), otp, "reset");
 
-    const invalid = () =>
-      res.status(400).json({ message: "Invalid or expired code" });
-
-    if (
-      !user ||
-      !user.resetOTP ||
-      !user.resetOTPExpires ||
-      user.resetOTPExpires < new Date()
-    ) {
-      return invalid();
+    if (!user) {
+      return res.status(400).json({ message: INVALID_CODE_MESSAGE });
     }
-
-    if ((user.resetOTPAttempts || 0) >= MAX_OTP_ATTEMPTS) {
-      user.resetOTP = null;
-      user.resetOTPExpires = null;
-      user.resetOTPAttempts = 0;
-      await user.save();
-
-      return res.status(429).json({
-        message: "Too many wrong attempts. Please request a new code.",
-      });
-    }
-
-    if (user.resetOTP !== otp.toString().trim()) {
-      user.resetOTPAttempts = (user.resetOTPAttempts || 0) + 1;
-      await user.save();
-      return invalid();
-    }
-
-    
 
     user.resetOTP = null;
     user.resetOTPExpires = null;
     user.resetOTPAttempts = 0;
     await user.save();
-
-    
 
     const resetToken = jwt.sign(
       {
@@ -354,12 +322,6 @@ const verifyResetOTP = async (req, res) => {
     return res.status(500).json({ message: "Could not verify code" });
   }
 };
-
-
-
-
-
-
 
 const resetPassword = async (req, res) => {
   try {

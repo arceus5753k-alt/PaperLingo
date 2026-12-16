@@ -1,11 +1,14 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setUser } from "../../redux/UserSlice";
 
 const API =
   import.meta.env.VITE_API_URL || "https://paperlingo-api.onrender.com/api";
 
 function SignIn() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,6 +35,18 @@ function SignIn() {
 
       const data = await response.json().catch(() => ({}));
 
+      // Unverified account: send a fresh code and open the OTP screen.
+      if (data.requiresVerification) {
+        await fetch(`${API}/auth/resend-verification`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: data.email }),
+        }).catch(() => {});
+
+        navigate("/verify-otp", { state: { email: data.email } });
+        return;
+      }
+
       if (!response.ok) {
         throw new Error(
           data.message || `Login failed (${response.status}).`
@@ -44,6 +59,7 @@ function SignIn() {
 
       if (data.user) {
         localStorage.setItem("user", JSON.stringify(data.user));
+        dispatch(setUser(data.user));
       }
 
       navigate("/dashboard/home");

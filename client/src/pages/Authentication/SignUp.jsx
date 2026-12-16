@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-
-const API = "https://paperlingo-api.onrender.com/api";
+import { registerUser } from "../../api/auth";
 
 function SignUp() {
   const navigate = useNavigate();
@@ -31,31 +30,10 @@ function SignUp() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API}/auth/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          username: formData.username,
-          age: Number(formData.age),
-          email: formData.email,
-          password: formData.password,
-        }),
+      await registerUser({
+        ...formData,
+        age: Number(formData.age),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Registration failed");
-      }
-
-      
-
-      
-
-      
 
       navigate("/verify-otp", {
         state: {

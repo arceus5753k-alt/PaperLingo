@@ -18,9 +18,17 @@ exports.protect = async (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        // A password-reset token must not work as a login token.
+        if (decoded.purpose) {
+            return res.status(401).json({ message: "Not authorized" });
+        }
+
         req.user = await User.findById(decoded.id).select("-password");
 
-
+        if (!req.user) {
+            return res.status(401).json({ message: "Account not found" });
+        }
 
         next();
     } catch (error) {

@@ -41,10 +41,12 @@ function OptionsMenu({ showBadge = false }) {
   };
 
   const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     removeToken();
     removeUserInfo();
     dispatch(clearUser());
-    navigate('/');
+    navigate('/signin', { replace: true });
   };
 
   return (
