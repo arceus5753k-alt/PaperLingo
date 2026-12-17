@@ -1,59 +1,66 @@
 import React, { useState } from "react";
 import {
+  Box,
   Button,
-  TextField,
+  Card,
+  CardContent,
+  Chip,
   CircularProgress,
+  InputAdornment,
   List,
   ListItem,
   ListItemButton,
   ListItemText,
   Stack,
-  Box,
+  TextField,
   Typography,
   useTheme,
 } from "@mui/material";
-import axios from "axios";
-import SearchIcon from "@mui/icons-material/Search";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import apiClient from "../../services/apiClient";
 
-const API =
-  import.meta.env.VITE_API_URL || "https://paperlingo-api.onrender.com/api";
+const POPULAR_TICKERS = [
+  { symbol: "AAPL", name: "Apple Inc." },
+  { symbol: "NVDA", name: "NVIDIA Corp." },
+  { symbol: "MSFT", name: "Microsoft Corp." },
+  { symbol: "TSLA", name: "Tesla Inc." },
+  { symbol: "AMZN", name: "Amazon.com Inc." },
+  { symbol: "GOOGL", name: "Alphabet Inc." },
+];
 
-const TickerSearch = ({ onSelectStock }) => {
+const TickerSearch = ({ onSelectStock, compact = false }) => {
   const [inputValue, setInputValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [options, setOptions] = useState([]);
+  const [message, setMessage] = useState("");
 
   const theme = useTheme();
 
   const fetchTickers = async () => {
-    if (!inputValue.trim() || loading) {
-      return;
-    }
+    if (!inputValue.trim() || loading) return;
 
     setLoading(true);
+    setMessage("");
 
     try {
-      const response = await axios.get(`${API}/home/search`, {
-        params: {
-          keyword: inputValue.trim(),
-        },
+      const response = await apiClient.get("/home/search", {
+        params: { keyword: inputValue.trim() },
       });
 
-      setOptions(
-        Array.isArray(response.data) ? response.data : []
-      );
+      const results = Array.isArray(response.data) ? response.data : [];
+      setOptions(results);
+      if (!results.length) {
+        setMessage("No stocks found. Try a ticker symbol such as AAPL or NVDA.");
+      }
     } catch (error) {
-      console.error("Error fetching ticker data:", error);
       setOptions([]);
+      setMessage(
+        error.response?.data?.error ||
+          error.response?.data?.message ||
+          "Search failed. Please try again."
+      );
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleKeyDown = (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      fetchTickers();
     }
   };
 
@@ -61,76 +68,52 @@ const TickerSearch = ({ onSelectStock }) => {
     onSelectStock(option);
     setOptions([]);
     setInputValue("");
+    setMessage("");
   };
 
   return (
-    <Stack
+    <Card
       sx={{
-        backgroundColor: theme.palette.background.default,
-        minHeight: "50vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: 2,
-        boxSizing: "border-box",
+        width: "100%",
+        maxWidth: compact ? "100%" : 720,
+        mx: "auto",
       }}
     >
-      <Box
-        sx={{
-          backgroundColor: theme.palette.background.paper,
-          padding: "40px",
-          borderRadius: "10px",
-          border: `2px solid ${theme.palette.accent.main}`,
-          maxWidth: "600px",
-          width: "100%",
-          boxSizing: "border-box",
-          textAlign: "center",
-        }}
-      >
-        <Typography
-          variant="h4"
-          gutterBottom
-          sx={{
-            color: theme.palette.text.primary,
-            fontWeight: "bold",
-          }}
-        >
-          Stock Ticker Search
-        </Typography>
-
-        <Typography
-          variant="body1"
-          gutterBottom
-          sx={{
-            color: theme.palette.text.secondary,
-            opacity: 0.7,
-            marginBottom: "20px",
-          }}
-        >
-          Search for stock symbols and get market data.
-        </Typography>
+      <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+        {!compact && (
+          <Box sx={{ textAlign: "center", mb: 3 }}>
+            <Typography variant="h3" gutterBottom>
+              Trading Terminal
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Search any stock symbol or pick a popular ticker to view charts and place paper orders.
+            </Typography>
+          </Box>
+        )}
 
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          spacing={2}
-          sx={{
-            mb: 3,
-            alignItems: "center",
-            borderRadius: "8px",
-            padding: "10px 0",
-            width: "100%",
-          }}
+          spacing={1.5}
+          sx={{ width: "100%" }}
         >
           <TextField
-            label="Enter Stock Symbol or Name"
-            placeholder="e.g. AAPL, Tesla"
+            placeholder="Search symbol or company (e.g. AAPL, Tesla)..."
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={handleKeyDown}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                fetchTickers();
+              }
+            }}
             fullWidth
-            sx={{
-              backgroundColor: theme.palette.background.default,
-              borderRadius: "8px",
+            size="medium"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchRoundedIcon color="action" />
+                </InputAdornment>
+              ),
             }}
           />
 
@@ -139,72 +122,86 @@ const TickerSearch = ({ onSelectStock }) => {
             onClick={fetchTickers}
             disabled={loading || !inputValue.trim()}
             sx={{
-              backgroundColor: theme.palette.success.main,
-              color: "#fff",
-              textTransform: "none",
-              padding: "10px 20px",
-              "&:hover": {
-                backgroundColor: theme.palette.success.dark,
-              },
-              minWidth: { xs: "100%", sm: "120px" },
+              background: "linear-gradient(135deg, #7c5cfa, #4f46e5)",
+              px: 3,
+              minWidth: { xs: "100%", sm: 130 },
+              height: 52,
             }}
-            startIcon={<SearchIcon />}
           >
-            {loading ? (
-              <CircularProgress color="inherit" size={24} />
-            ) : (
-              "Search"
-            )}
+            {loading ? <CircularProgress color="inherit" size={22} /> : "Search"}
           </Button>
         </Stack>
 
+        <Stack
+          direction="row"
+          flexWrap="wrap"
+          alignItems="center"
+          gap={1}
+          sx={{ mt: 2 }}
+        >
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+            Popular:
+          </Typography>
+          {POPULAR_TICKERS.map((ticker) => (
+            <Chip
+              key={ticker.symbol}
+              label={ticker.symbol}
+              size="small"
+              clickable
+              onClick={() => handleSelect(ticker)}
+              sx={{
+                fontWeight: 700,
+                bgcolor: theme.palette.primary.light,
+                color: theme.palette.primary.main,
+                "&:hover": {
+                  bgcolor: theme.palette.primary.main,
+                  color: "#fff",
+                },
+              }}
+            />
+          ))}
+        </Stack>
+
+        {message && (
+          <Typography
+            role="status"
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 2 }}
+          >
+            {message}
+          </Typography>
+        )}
+
         {options.length > 0 && (
-          <List>
+          <List
+            sx={{
+              mt: 2,
+              maxHeight: 280,
+              overflowY: "auto",
+              border: `1px solid ${theme.palette.divider}`,
+              borderRadius: 2.5,
+              p: 0.75,
+            }}
+          >
             {options.map((option) => (
-              <ListItem
-                key={option.symbol}
-                disablePadding
-                sx={{ mb: 2 }}
-              >
+              <ListItem key={option.symbol} disablePadding sx={{ mb: 0.5 }}>
                 <ListItemButton
                   onClick={() => handleSelect(option)}
-                  sx={{
-                    backgroundColor:
-                      theme.palette.background.default,
-                    borderRadius: "8px",
-                    padding: "10px 20px",
-                    transition: "background-color 0.3s ease",
-                    "&:hover": {
-                      backgroundColor: theme.palette.action.hover,
-                    },
-                    boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.05)",
-                  }}
+                  sx={{ borderRadius: 2 }}
                 >
                   <ListItemText
                     primary={option.symbol}
                     secondary={option.name}
-                    primaryTypographyProps={{
-                      variant: "h6",
-                      sx: {
-                        fontWeight: 600,
-                        color: theme.palette.text.primary,
-                      },
-                    }}
-                    secondaryTypographyProps={{
-                      variant: "body2",
-                      sx: {
-                        color: theme.palette.text.secondary,
-                        opacity: 0.7,
-                      },
-                    }}
+                    primaryTypographyProps={{ fontWeight: 700 }}
                   />
                 </ListItemButton>
               </ListItem>
             ))}
           </List>
         )}
-      </Box>
-    </Stack>
+      </CardContent>
+    </Card>
   );
 };
 

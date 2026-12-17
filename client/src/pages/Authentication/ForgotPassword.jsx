@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Alert,
   Box,
   Button,
   CircularProgress,
+  IconButton,
   InputAdornment,
   TextField,
   Typography,
@@ -14,6 +15,8 @@ import {
   MailOutline,
   ArrowBack,
   MarkEmailRead,
+  Visibility,
+  VisibilityOff,
 } from "@mui/icons-material";
 import {
   forgotPassword,
@@ -68,9 +71,17 @@ export default function ForgotPasswordPage() {
   const [resetToken, setResetToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   const clearAlerts = () => {
     setMessage("");
@@ -95,6 +106,7 @@ export default function ForgotPasswordPage() {
       setEmail(normalizedEmail);
       setOtp("");
       setStep(2);
+      setCooldown(30);
       setMessage(result.message || "OTP sent. Check your email.");
     } catch (err) {
       setError(err.message || "Could not send OTP.");
@@ -109,6 +121,7 @@ export default function ForgotPasswordPage() {
     try {
       const result = await forgotPassword({ email });
       setOtp("");
+      setCooldown(30);
       setMessage(result.message || "A new OTP has been sent.");
     } catch (err) {
       setError(err.message || "Could not resend OTP.");
@@ -289,8 +302,13 @@ export default function ForgotPasswordPage() {
               sx={inputStyle}
             />
             <Box sx={{ display: "flex", justifyContent: "flex-end", mt: -1 }}>
-              <Button type="button" onClick={resendOTP} disabled={loading} sx={{ color: "#a5b4fc", textTransform: "none" }}>
-                Resend code
+              <Button
+                type="button"
+                onClick={resendOTP}
+                disabled={loading || cooldown > 0}
+                sx={{ color: "#a5b4fc", textTransform: "none" }}
+              >
+                {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
               </Button>
             </Box>
             <Button fullWidth type="submit" variant="contained" disabled={loading} sx={buttonStyle}>
@@ -305,18 +323,32 @@ export default function ForgotPasswordPage() {
               autoFocus
               required
               fullWidth
-              type="password"
+              type={showPassword ? "text" : "password"}
               label="New password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               inputProps={{ minLength: 6, autoComplete: "new-password" }}
               disabled={loading}
               sx={inputStyle}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      edge="end"
+                      sx={{ color: "#9ba8c0" }}
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
             <TextField
               required
               fullWidth
-              type="password"
+              type={showPassword ? "text" : "password"}
               label="Confirm new password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

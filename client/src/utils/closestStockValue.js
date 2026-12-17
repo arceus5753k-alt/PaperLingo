@@ -1,12 +1,13 @@
 import apiClient from "../services/apiClient";
 
-export const closestStockValue = async (symbol) => {
+export const closestStockValue = async (symbol, interval = "1d") => {
     try {
         const response = await apiClient.get(
             "/home/intraday",
             {
                 params: {
-                    symbol: symbol,
+                    symbol,
+                    interval,
                 },
             }
         );
@@ -25,7 +26,7 @@ export const closestStockValue = async (symbol) => {
 
         
 
-        const latestDate = Object.keys(timeSeries)[0];
+        const latestDate = Object.keys(timeSeries).sort().at(-1);
 
         const latestData = timeSeries[latestDate];
 

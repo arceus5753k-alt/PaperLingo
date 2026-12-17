@@ -30,6 +30,13 @@ exports.protect = async (req, res, next) => {
             return res.status(401).json({ message: "Account not found" });
         }
 
+        const changedAt = req.user.passwordChangedAt;
+
+        // Changing the password signs out every older session.
+        if (changedAt && decoded.iat < Math.floor(changedAt.getTime() / 1000)) {
+            return res.status(401).json({ message: "Session expired. Please sign in again." });
+        }
+
         next();
     } catch (error) {
         console.error("Error verifying token:", error.message); 

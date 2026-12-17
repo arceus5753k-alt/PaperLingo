@@ -13,10 +13,22 @@ const chatRoutes = require("./routes/chatRoutes");
 
 const app = express();
 
+// Render sits behind a proxy; this gives the real visitor IP to the rate limiter.
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
 // CORS configuration
+const envOrigins = (process.env.CLIENT_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
 const allowedOrigins = [
     "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
     "https://paper-lingo-iota.vercel.app",
+    ...envOrigins,
 ];
 
 app.use(
@@ -40,7 +52,9 @@ app.use(
 
             console.error("CORS blocked origin:", origin);
 
-            return callback(new Error("Origin not allowed by CORS"));
+            const error = new Error("Origin not allowed by CORS");
+            error.status = 403;
+            return callback(error);
         },
         credentials: true,
         methods: [
@@ -73,7 +87,15 @@ app.use("/api/chat", chatRoutes);
 // Health check
 app.get("/", (req, res) => {
     res.json({
+        status: "ok",
         message: "PaperLingo server is running",
+    });
+});
+
+app.get("/api/health", (req, res) => {
+    res.json({
+        status: "ok",
+        dbState: mongoose.connection.readyState === 1 ? "connected" : "connecting",
     });
 });
 
@@ -96,15 +118,26 @@ app.use((err, req, res, next) => {
 // Start server after connecting to MongoDB
 const PORT = process.env.PORT || 8000;
 
+if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+    console.error("Missing required environment variables (MONGO_URI or JWT_SECRET).");
+    process.exit(1);
+}
+
 mongoose
     .connect(process.env.MONGO_URI)
     .then(() => {
         console.log("DB Connected");
 
-        app.listen(PORT, () => {
-            console.log(`Server started on port: ${PORT}`);
-        });
+        if (require.main === module) {
+            app.listen(PORT, () => {
+                console.log(`Server started on port: ${PORT}`);
+            });
+        }
     })
     .catch((error) => {
         console.error("MongoDB connection error:", error);
+        // Exit so the hosting dashboard shows the failure immediately.
+        process.exit(1);
     });
+
+module.exports = app;

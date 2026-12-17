@@ -1,78 +1,69 @@
-const { GoogleGenAI } = require("@google/genai");
+const { generateText } = require("../utils/gemini");
+
+const SYSTEM_INSTRUCTION = `You are PaperLingo AI, a helpful assistant for a paper-trading
+and stock-market learning application. Answer clearly and concisely (typically 2-5 sentences or short bullet points) using clean markdown.
+Help with stock market and trading concepts, technical analysis, risk management, portfolios and investing terms.
+Never promise returns. Give educational information, not personalised financial advice.`;
+
+const describeError = (error) => {
+  const text = String(error?.message || "");
+
+  if (/GEMINI_API_KEY is missing/.test(text)) {
+    return "The chatbot is not set up: GEMINI_API_KEY is missing on the server.";
+  }
+  if ([401, 403].includes(error?.status) || /api key/i.test(text)) {
+    return "The chatbot's API key was rejected. Create a new Gemini key and update the server.";
+  }
+  if (error?.status === 429) {
+    return "The chatbot has reached its usage limit. Please try again later.";
+  }
+  return "The chatbot is unavailable right now. Please try again in a moment.";
+};
+
+const formatContents = (message, history) => {
+  if (!Array.isArray(history) || history.length === 0) {
+    return message;
+  }
+
+  const recentTurns = history
+    .slice(-6)
+    .filter((item) => item && typeof item.message === "string" && item.message.trim())
+    .map((item) => ({
+      role: item.type === "user" ? "user" : "model",
+      parts: [{ text: item.message.slice(0, 1000) }],
+    }));
+
+  return [...recentTurns, { role: "user", parts: [{ text: message }] }];
+};
 
 const generateChatResponse = async (req, res) => {
-    try {
-        const { message } = req.body;
+  const message = typeof req.body.message === "string" ? req.body.message.trim() : "";
+  const history = req.body.history;
 
-        if (!message || !message.trim()) {
-            return res.status(400).json({
-                message: "Message is required.",
-            });
-        }
+  if (!message) {
+    return res.status(400).json({ message: "Message is required." });
+  }
 
-        const apiKey = process.env.GEMINI_API_KEY;
+  if (message.length > 1000) {
+    return res.status(400).json({ message: "Please keep your message under 1000 characters." });
+  }
 
-        if (!apiKey) {
-            return res.status(500).json({
-                message: "Gemini API key is not configured.",
-            });
-        }
+  try {
+    const response = await generateText({
+      contents: formatContents(message, history),
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        maxOutputTokens: 350,
+        temperature: 0.5,
+      },
+      timeoutMs: 10000,
+    });
 
-        const ai = new GoogleGenAI({
-            apiKey,
-        });
-
-        const prompt = `
-You are PaperLingo AI, a helpful assistant for a paper-trading
-and stock-market learning application.
-
-Answer the user's question clearly and concisely.
-
-You can help with:
-- Stock market concepts
-- Trading concepts
-- Technical analysis
-- Risk management
-- Portfolio concepts
-- Paper trading
-- Investing terminology
-
-Do not claim to provide guaranteed financial returns.
-For financial questions, provide educational information rather
-than personalized financial advice.
-
-User message:
-${message}
-`;
-
-        const response = await ai.models.generateContent({
-            model: "gemini-3.6-flash",
-            contents: prompt,
-        });
-
-        const generatedContent = response.text;
-
-        if (!generatedContent) {
-            return res.status(500).json({
-                message: "Gemini returned an empty response.",
-            });
-        }
-
-        return res.status(200).json({
-            response: generatedContent,
-        });
-    } catch (error) {
-        console.error(
-            "Error generating chatbot response:",
-            error
-        );
-
-        return res.status(500).json({
-            message: "Failed to generate chatbot response.",
-        });
-    }
+    return res.status(200).json({ response });
+  } catch (error) {
+    console.error("Chatbot error:", error.message);
+    return res.status(502).json({ message: describeError(error) });
+  }
 };
 
-module.exports = {
-    generateChatResponse,
-};
+module.exports = { generateChatResponse };

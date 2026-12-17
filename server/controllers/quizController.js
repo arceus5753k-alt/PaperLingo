@@ -1,7 +1,5 @@
 const User = require("../models/user.js");
-const { GoogleGenAI } = require("@google/genai");
-
-const GEMINI_TIMEOUT = 20000;
+const { generateText } = require("../utils/gemini");
 
 const fallbackQuestions = [
     {
@@ -190,99 +188,91 @@ const validateQuestions = (questions) => {
     );
 };
 
+const QUIZ_BUFFER_TARGET = 2;
+const quizBuffer = [];
+let refillPromise = null;
+
+const QUIZ_TOPICS = [
+    "order types, limit vs market orders, bid-ask spread, and liquidity",
+    "portfolio diversification, asset allocation, and risk management",
+    "stock valuation, P/E ratio, market capitalization, and dividends",
+    "bull and bear markets, volatility, stop-loss, and margin",
+    "ETFs, index funds, IPOs, earnings reports, and compounding",
+];
+
 const generateQuestionsFromGemini = async () => {
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
-        throw new Error("GEMINI_API_KEY is missing from the server .env file.");
-    }
-
-    const ai = new GoogleGenAI({ apiKey });
-
-    const prompt = `
-Create a NEW quiz containing exactly 5 multiple-choice questions about
-stock markets, investing, trading, orders, risk, and financial concepts.
-
-Try to use different concepts and questions from previous quiz attempts.
-Do not repeat the same questions within this quiz.
-
-Return only valid JSON:
-{
-  "questions": [
-    {
-      "question": "Question text",
-      "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
-      "answer": 0
-    }
-  ]
-}
-
+    const topicHint = QUIZ_TOPICS[Math.floor(Math.random() * QUIZ_TOPICS.length)];
+    const prompt = `Create 5 concise multiple-choice quiz questions about ${topicHint} for a stock market learning app.
+Return valid JSON only:
+{"questions":[{"question":"...","options":["A","B","C","D"],"answer":0}]}
 Rules:
-- Exactly 5 questions and 4 options per question.
-- Exactly one correct answer per question.
-- "answer" must be the zero-based index of the correct option.
-- Keep all questions educational and factually accurate.
-- Do not ask about current stock prices.
-`;
+- Exactly 5 unique questions, 4 non-empty options each, 1 correct answer.
+- "answer" is the 0-based index (0-3).
+- Educational and factually accurate; never ask about live stock prices.`;
 
-    let timeoutId;
+    const text = await generateText({
+        contents: prompt,
+        config: {
+            responseMimeType: "application/json",
+            maxOutputTokens: 900,
+            temperature: 0.8,
+        },
+        timeoutMs: 9000,
+    });
 
-    try {
-        const response = await Promise.race([
-            ai.models.generateContent({
-                model: "gemini-3.6-flash",
-                contents: prompt,
-                config: {
-                    responseMimeType: "application/json",
-                },
-            }),
-            new Promise((_, reject) => {
-                timeoutId = setTimeout(
-                    () => reject(new Error("Gemini request timed out.")),
-                    GEMINI_TIMEOUT
-                );
-            }),
-        ]);
+    const quizData = JSON.parse(text);
 
-        if (!response.text) {
-            throw new Error("Gemini returned an empty response.");
-        }
-
-        let quizData;
-
-        try {
-            quizData = JSON.parse(response.text);
-        } catch {
-            throw new Error("Gemini returned invalid JSON.");
-        }
-
-        if (!validateQuestions(quizData.questions)) {
-            throw new Error("Gemini returned invalid question data.");
-        }
-
-        return quizData.questions;
-    } finally {
-        clearTimeout(timeoutId);
+    if (!validateQuestions(quizData.questions)) {
+        throw new Error("Gemini returned invalid question data.");
     }
+
+    return quizData.questions;
+};
+
+const refillQuizBuffer = () => {
+    if (refillPromise || quizBuffer.length >= QUIZ_BUFFER_TARGET) {
+        return;
+    }
+
+    refillPromise = (async () => {
+        try {
+            while (quizBuffer.length < QUIZ_BUFFER_TARGET) {
+                const questions = await generateQuestionsFromGemini();
+                quizBuffer.push(questions);
+            }
+        } catch (error) {
+            console.warn("Background quiz pre-warm skipped:", error.message);
+        } finally {
+            refillPromise = null;
+        }
+    })();
 };
 
 const generateQuizQuestions = async (req, res) => {
     try {
-        let questions;
+        let questions = quizBuffer.shift();
 
-        try {
-            questions = await generateQuestionsFromGemini();
-            console.log("Generated a fresh quiz using Gemini.");
-        } catch (error) {
-            console.warn(
-                "Gemini unavailable; selecting random fallback questions:",
-                error.message
-            );
-
-            questions = shuffleArray(fallbackQuestions).slice(0, 5);
+        if (!questions) {
+            try {
+                questions = await generateQuestionsFromGemini();
+            } catch (error) {
+                console.warn("Gemini unavailable; using fallback questions:", error.message);
+                questions = shuffleArray(fallbackQuestions).slice(0, 5);
+            }
         }
 
-        return res.status(200).json({ questions });
+        // Warm the next AI quiz in the background so subsequent starts are instant.
+        refillQuizBuffer();
+
+        // Answers stay on the server until the quiz is submitted.
+        await User.updateOne(
+            { _id: req.user._id },
+            { $set: { quizAnswers: questions.map((q) => q.answer) } }
+        );
+
+        return res.status(200).json({
+            questions: questions.map(({ question, options }) => ({ question, options })),
+        });
     } catch (error) {
         console.error("Quiz generation failed:", error.message);
 
@@ -294,54 +284,43 @@ const generateQuizQuestions = async (req, res) => {
 
 const convertPoints = async (req, res) => {
     try {
-        const userId = req.user.id;
-        const { pointsToConvert } = req.body;
+        const { answers } = req.body;
 
-        
+        if (!Array.isArray(answers)) {
+            return res.status(400).json({ message: "Quiz answers are required." });
+        }
 
-        if (
-            !Number.isInteger(pointsToConvert) ||
-            pointsToConvert < 0
-        ) {
+        // Reading and clearing in one step means a quiz can be rewarded only once.
+        const before = await User.findOneAndUpdate(
+            { _id: req.user._id, "quizAnswers.0": { $exists: true } },
+            { $set: { quizAnswers: [] } },
+            { projection: "+quizAnswers" }
+        );
+
+        if (!before) {
             return res.status(400).json({
-                message: "Invalid points value.",
+                message: "This quiz was already submitted. Start a new one.",
             });
         }
 
-        const user = await User.findById(userId);
+        const correctAnswers = [...before.quizAnswers];
+        const score = correctAnswers.filter((answer, i) => answers[i] === answer).length;
 
-        if (!user) {
-            return res.status(404).json({
-                message: "User not found.",
-            });
-        }
-
-        
-
-        if (pointsToConvert === 0) {
-            return res.status(200).json({
-                message: "No points earned this time. Try again!",
-                points: user.points || 0,
-                balance: user.balance || 0,
-            });
-        }
-
-        user.points = (user.points || 0) + pointsToConvert;
-        user.balance = (user.balance || 0) + pointsToConvert * 100;
-
-        await user.save();
+        const user = await User.findByIdAndUpdate(
+            req.user._id,
+            { $inc: { points: score, balance: score * 100 } },
+            { new: true }
+        );
 
         return res.status(200).json({
-            message: "Quiz points added successfully.",
+            score,
+            correctAnswers,
             points: user.points,
             balance: user.balance,
         });
     } catch (error) {
         console.error("Error adding quiz points:", error);
-
-        return res.status(500).json({
-            message: "Failed to add quiz points.",
-        });
+        return res.status(500).json({ message: "Failed to add quiz points." });
     }
 };
 

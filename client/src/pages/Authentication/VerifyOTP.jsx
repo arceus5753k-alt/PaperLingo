@@ -69,11 +69,17 @@ export default function VerifyOTP() {
 
   
 
-  const email = (location.state?.email || "").trim().toLowerCase();
+  const email = (
+    location.state?.email ||
+    sessionStorage.getItem("pendingVerifyEmail") ||
+    ""
+  )
+    .trim()
+    .toLowerCase();
 
   const [otp, setOtp] = useState("");
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(location.state?.initialError || "");
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false);
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
@@ -120,6 +126,7 @@ export default function VerifyOTP() {
         email,
         otp,
       });
+      sessionStorage.removeItem("pendingVerifyEmail");
       setMessage(response.data?.message || "Email verified successfully.");
       setVerified(true);
     } catch (err) {

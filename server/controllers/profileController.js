@@ -91,30 +91,11 @@ const updateProfile = async (req, res) => {
             user.username = normalizedUsername;
         }
 
-        if (email !== undefined) {
-            if (
-                typeof email !== "string" ||
-                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-            ) {
-                return res.status(400).json({
-                    message: "Please enter a valid email address.",
-                });
-            }
-
-            const normalizedEmail = email.trim().toLowerCase();
-
-            const existingEmail = await User.findOne({
-                email: normalizedEmail,
-                _id: { $ne: user._id },
+        // Email is verified by OTP at sign-up, so it cannot be swapped here.
+        if (email !== undefined && String(email).trim().toLowerCase() !== user.email) {
+            return res.status(400).json({
+                message: "Email address cannot be changed.",
             });
-
-            if (existingEmail) {
-                return res.status(409).json({
-                    message: "That email is already registered.",
-                });
-            }
-
-            user.email = normalizedEmail;
         }
 
         if (age !== undefined) {
@@ -134,10 +115,15 @@ const updateProfile = async (req, res) => {
             user.age = parsedAge;
         }
 
-        if (avatar !== undefined) {
-            if (typeof avatar !== "string") {
+        if (avatar !== undefined && avatar !== user.avatar) {
+            const isImage =
+                typeof avatar === "string" &&
+                (avatar === "" || /^data:image\/(png|jpeg);base64,/.test(avatar)) &&
+                avatar.length <= 3 * 1024 * 1024;
+
+            if (!isImage) {
                 return res.status(400).json({
-                    message: "Invalid profile image.",
+                    message: "Choose a JPG or PNG image under 2 MB.",
                 });
             }
 

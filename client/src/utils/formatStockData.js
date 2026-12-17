@@ -31,8 +31,12 @@ export const formatStockData = (stockData) => {
                 return null;
             }
 
+            const timestamp = date.includes("T")
+                ? new Date(date).getTime()
+                : new Date(`${date}T00:00:00`).getTime();
+
             return {
-                x: new Date(`${date}T00:00:00`).getTime(),
+                x: timestamp,
                 y: [open, high, low, close],
             };
         })

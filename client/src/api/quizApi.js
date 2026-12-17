@@ -15,25 +15,9 @@ export const fetchQuizQuestions = async () => {
     }
 };
 
-export const convertPoints = async (points) => {
-    const conversionData = {
-        pointsToConvert: points,
-    };
-
-    try {
-        const response = await apiClient.put(
-            "/quiz/convert-points",
-            conversionData
-        );
-
-        console.log("Conversion successful!");
-
-        return response;
-    } catch (error) {
-        console.error("Error while converting points:", error);
-
-        throw error;
-    }
+export const submitQuiz = async (answers) => {
+    const response = await apiClient.put("/quiz/convert-points", { answers });
+    return response.data;
 };
 
 export const getUserDetails = async () => {

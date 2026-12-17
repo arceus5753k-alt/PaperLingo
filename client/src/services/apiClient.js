@@ -5,6 +5,8 @@ const API_BASE_URL =
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
+  // Show an error instead of loading forever. Allows for a sleeping server to wake up.
+  timeout: 70000,
   headers: {
     "Content-Type": "application/json",
   },

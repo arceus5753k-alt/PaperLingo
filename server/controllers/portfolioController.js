@@ -5,7 +5,7 @@ const { fetchStockDaily } = require("../service/homeService");
 const getPortfolioData = async (req, res) => {
     try {
         const userId = req.user._id;
-        const transactions = await Transaction.find({ userId });
+        const transactions = await Transaction.find({ userId }).sort({ dateTime: 1 });
 
         const portfolio = {};
 
@@ -63,63 +63,63 @@ const getPortfolioData = async (req, res) => {
 
         
 
-        for (const stockName of Object.keys(portfolio)) {
-            const item = portfolio[stockName];
+        const activeHoldings = Object.values(portfolio).filter(
+            (item) => item.totalQuantity > 0
+        );
 
-            if (item.totalQuantity <= 0) {
-                continue;
-            }
+        await Promise.all(
+            activeHoldings.map(async (item) => {
+                try {
+                    if (typeof fetchStockDaily !== "function") {
+                        throw new Error(
+                            "fetchStockDaily export is missing from homeService.js"
+                        );
+                    }
 
-            try {
-                if (typeof fetchStockDaily !== "function") {
-                    throw new Error(
-                        "fetchStockDaily export is missing from homeService.js"
+                    const data = await fetchStockDaily(item.stockName);
+                    const timeSeries = data?.["Time Series (Daily)"];
+
+                    if (!timeSeries) {
+                        throw new Error(
+                            `No daily stock data available for ${item.stockName}`
+                        );
+                    }
+
+                    const latestDate = Object.keys(timeSeries).sort().at(-1);
+                    const close = Number(
+                        timeSeries[latestDate]?.["4. close"]
+                    );
+
+                    if (!Number.isFinite(close) || close <= 0) {
+                        throw new Error(
+                            `Invalid closing price for ${item.stockName}`
+                        );
+                    }
+
+                    item.currentStockPrice = Number(close.toFixed(2));
+                    item.totalPortfolioValue = Number(
+                        (item.totalQuantity * close).toFixed(2)
+                    );
+
+                    if (item.avgPurchasePrice > 0) {
+                        item.gainLossPercentage = Number(
+                            (
+                                ((close - item.avgPurchasePrice) /
+                                    item.avgPurchasePrice) *
+                                100
+                            ).toFixed(2)
+                        );
+                    }
+                } catch (error) {
+                    console.error(
+                        `Error fetching price for ${item.stockName}:`,
+                        error.message
                     );
                 }
+            })
+        );
 
-                const data = await fetchStockDaily(stockName);
-                const timeSeries = data?.["Time Series (Daily)"];
-
-                if (!timeSeries) {
-                    throw new Error(
-                        `No daily stock data available for ${stockName}`
-                    );
-                }
-
-                const latestDate = Object.keys(timeSeries).sort().at(-1);
-                const close = Number(
-                    timeSeries[latestDate]?.["4. close"]
-                );
-
-                if (!Number.isFinite(close) || close <= 0) {
-                    throw new Error(
-                        `Invalid closing price for ${stockName}`
-                    );
-                }
-
-                item.currentStockPrice = Number(close.toFixed(2));
-                item.totalPortfolioValue = Number(
-                    (item.totalQuantity * close).toFixed(2)
-                );
-
-                if (item.avgPurchasePrice > 0) {
-                    item.gainLossPercentage = Number(
-                        (
-                            ((close - item.avgPurchasePrice) /
-                                item.avgPurchasePrice) *
-                            100
-                        ).toFixed(2)
-                    );
-                }
-            } catch (error) {
-                console.error(
-                    `Error fetching price for ${stockName}:`,
-                    error.message
-                );
-            }
-        }
-
-        return res.status(200).json(Object.values(portfolio));
+        return res.status(200).json(activeHoldings);
     } catch (error) {
         console.error(
             "Error fetching portfolio data:",

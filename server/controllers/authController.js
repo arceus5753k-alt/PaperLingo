@@ -93,12 +93,20 @@ const registerUser = async (req, res) => {
       });
     }
 
-    if (!(Number(age) > 0)) {
-      return res.status(400).json({ message: "Please enter a valid age" });
+    const parsedAge = Number(age);
+    if (!Number.isInteger(parsedAge) || parsedAge < 1 || parsedAge > 120) {
+      return res.status(400).json({ message: "Please enter a valid age (1-120)" });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const cleanUsername = username.trim();
+    const normalizedEmail = String(email).toLowerCase().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: "Please enter a valid email address" });
+    }
+
+    const cleanUsername = String(username).trim();
+    if (!cleanUsername) {
+      return res.status(400).json({ message: "Username is required" });
+    }
 
     const existingEmail = await User.findOne({ email: normalizedEmail });
 
@@ -123,13 +131,14 @@ const registerUser = async (req, res) => {
     }
 
     const details = {
-      name: name.trim(),
+      name: String(name).trim(),
       username: cleanUsername,
-      age: Number(age),
+      age: parsedAge,
       password: await bcrypt.hash(password, 10),
     };
 
     // An unverified account is updated with the latest details and password.
+    const isNewUser = !existingEmail;
     const user =
       existingEmail ||
       new User({ email: normalizedEmail, isVerified: false });
@@ -139,7 +148,15 @@ const registerUser = async (req, res) => {
     if (sentRecently(user.verificationOTPExpires)) {
       await user.save();
     } else {
-      await issueOTP(user, "verify");
+      try {
+        await issueOTP(user, "verify");
+      } catch (mailError) {
+        // Avoid leaving orphan unverified users if the initial email fails.
+        if (isNewUser && user._id) {
+          await User.deleteOne({ _id: user._id, isVerified: false }).catch(() => {});
+        }
+        throw mailError;
+      }
     }
 
     return res.status(existingEmail ? 200 : 201).json({
@@ -149,6 +166,19 @@ const registerUser = async (req, res) => {
     });
   } catch (error) {
     console.error("Registration error:", error);
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "Email or username is already registered.",
+      });
+    }
+
+    if (error.code === "EMAIL_IP_BLOCKED" || error.code === "EMAIL_SEND_FAILED") {
+      return res.status(503).json({
+        message: error.message,
+      });
+    }
+
     return res.status(500).json({
       message: "Could not register user. Please try again.",
     });
@@ -211,6 +241,9 @@ const resendVerificationOTP = async (req, res) => {
     return res.status(200).json({ message: "New OTP sent successfully" });
   } catch (error) {
     console.error("Resend OTP error:", error);
+    if (error.code === "EMAIL_IP_BLOCKED" || error.code === "EMAIL_SEND_FAILED") {
+      return res.status(503).json({ message: error.message });
+    }
     return res.status(500).json({ message: "Could not send OTP" });
   }
 };
@@ -256,6 +289,9 @@ const loginUser = async (req, res) => {
         username: user.username,
         age: user.age,
         email: user.email,
+        avatar: user.avatar,
+        balance: user.balance,
+        points: user.points,
       },
     });
   } catch (error) {
@@ -283,6 +319,9 @@ const forgotPassword = async (req, res) => {
     });
   } catch (error) {
     console.error("Forgot password error:", error);
+    if (error.code === "EMAIL_IP_BLOCKED" || error.code === "EMAIL_SEND_FAILED") {
+      return res.status(503).json({ message: error.message });
+    }
     return res.status(500).json({ message: "Could not send reset OTP" });
   }
 };
@@ -333,7 +372,7 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    if (newPassword.length < 6) {
+    if (typeof newPassword !== "string" || newPassword.length < 6) {
       return res.status(400).json({
         message: "Password must contain at least 6 characters",
       });
@@ -362,6 +401,7 @@ const resetPassword = async (req, res) => {
     }
 
     user.password = await bcrypt.hash(newPassword, 10);
+    user.passwordChangedAt = new Date();
     await user.save();
 
     return res.status(200).json({ message: "Password reset successfully" });

@@ -1,115 +1,80 @@
 import React, { useState } from "react";
-import { Box, Tab, Tabs } from "@mui/material";
+import { Box, Grid, Tab, Tabs, Typography } from "@mui/material";
 import GainerLoserCard from "./GainerLoserCard";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import TrendingDownIcon from "@mui/icons-material/TrendingDown";
-import BarChartIcon from "@mui/icons-material/BarChart";
+import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
+import TrendingDownRoundedIcon from "@mui/icons-material/TrendingDownRounded";
+import BarChartRoundedIcon from "@mui/icons-material/BarChartRounded";
 import { useTheme } from "@mui/material/styles";
 
 const GainersLosersList = ({ data }) => {
   const [value, setValue] = useState("gainers");
   const theme = useTheme();
 
-  const handleChange = (event, newValue) => {
-    setValue(newValue);
+  const listMap = {
+    gainers: data?.top_gainers || [],
+    losers: data?.top_losers || [],
+    active: data?.most_actively_traded || [],
   };
 
-  const renderStocks = (stocks) => {
-    if (!stocks) return null;
-
-    return stocks.map((stock, index) => (
-      <Box
-        key={index}
-        sx={{
-          marginBottom: 2,
-          width: "100%",
-        }}
-      >
-        <GainerLoserCard
-          stock={stock}
-          delay={index * 0.1}
-        />
-      </Box>
-    ));
-  };
+  const activeStocks = listMap[value] || [];
 
   return (
-    <Box
-      sx={{
-        width: "100%",
-      }}
-    >
+    <Box sx={{ width: "100%" }}>
       <Tabs
         value={value}
-        onChange={handleChange}
-        textColor="secondary"
-        indicatorColor="secondary"
-        aria-label="Gainers Losers Tabs"
+        onChange={(_, newValue) => setValue(newValue)}
+        aria-label="Market Movers Tabs"
         sx={{
-          width: "100%",
-
+          mb: 2.5,
+          minHeight: 42,
           "& .MuiTabs-indicator": {
-            backgroundColor: theme.palette.neutral.main,
+            height: 3,
+            borderRadius: 2,
+            backgroundColor: theme.palette.primary.main,
+          },
+          "& .MuiTab-root": {
+            minHeight: 42,
+            fontWeight: 600,
+            color: theme.palette.text.secondary,
+            "&.Mui-selected": {
+              color: theme.palette.primary.main,
+            },
           },
         }}
       >
         <Tab
-          icon={<TrendingUpIcon />}
+          icon={<TrendingUpRoundedIcon fontSize="small" />}
           iconPosition="start"
           value="gainers"
           label="Top Gainers"
-          sx={{
-            "&.Mui-selected": {
-              color: theme.palette.accent.main,
-            },
-          }}
         />
-
         <Tab
-          icon={<TrendingDownIcon />}
+          icon={<TrendingDownRoundedIcon fontSize="small" />}
           iconPosition="start"
           value="losers"
           label="Top Losers"
-          sx={{
-            "&.Mui-selected": {
-              color: theme.palette.accent.main,
-            },
-          }}
         />
-
         <Tab
-          icon={<BarChartIcon />}
+          icon={<BarChartRoundedIcon fontSize="small" />}
           iconPosition="start"
           value="active"
           label="Most Active"
-          sx={{
-            "&.Mui-selected": {
-              color: theme.palette.accent.main,
-            },
-          }}
         />
       </Tabs>
 
-      <Box
-        sx={{
-          marginTop: 2,
-          width: "100%",
-          padding: 2,
-          boxSizing: "border-box",
-        }}
-      >
-        {value === "gainers" &&
-          data?.top_gainers &&
-          renderStocks(data.top_gainers)}
-
-        {value === "losers" &&
-          data?.top_losers &&
-          renderStocks(data.top_losers)}
-
-        {value === "active" &&
-          data?.most_actively_traded &&
-          renderStocks(data.most_actively_traded)}
-      </Box>
+      {activeStocks.length === 0 ? (
+        <Typography color="text.secondary" sx={{ py: 2 }}>
+          No market mover data available right now.
+        </Typography>
+      ) : (
+        <Grid container spacing={1.5}>
+          {activeStocks.map((stock, index) => (
+            <Grid item xs={12} md={6} key={`${value}-${stock.ticker || index}`}>
+              <GainerLoserCard stock={stock} delay={index * 0.05} />
+            </Grid>
+          ))}
+        </Grid>
+      )}
     </Box>
   );
 };

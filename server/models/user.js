@@ -42,6 +42,15 @@ const userSchema = new mongoose.Schema(
             default: 0,
             min: 0,
         },
+        passwordChangedAt: {
+            type: Date,
+            default: null,
+        },
+        quizAnswers: {
+            type: [Number],
+            default: [],
+            select: false,
+        },
         isVerified: {
             type: Boolean,
             default: false,

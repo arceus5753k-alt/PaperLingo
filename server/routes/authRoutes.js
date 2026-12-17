@@ -17,16 +17,20 @@ const {
 
 const { protect } = require("../middleware/authMiddleware");
 
+const { rateLimit } = require("../utils/rateLimit");
+
 const router = express.Router();
 
-router.post("/register", registerUser);
-router.post("/verify-email", verifyEmail);
-router.post("/resend-verification", resendVerificationOTP);
-router.post("/login", loginUser);
+const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
 
-router.post("/forgot-password", forgotPassword);
-router.post("/verify-reset-otp", verifyResetOTP);
-router.post("/reset-password", resetPassword);
+router.post("/register", authLimit, registerUser);
+router.post("/verify-email", authLimit, verifyEmail);
+router.post("/resend-verification", authLimit, resendVerificationOTP);
+router.post("/login", authLimit, loginUser);
+
+router.post("/forgot-password", authLimit, forgotPassword);
+router.post("/verify-reset-otp", authLimit, verifyResetOTP);
+router.post("/reset-password", authLimit, resetPassword);
 
 router.get("/profile", protect, getProfile);
 router.put("/profile", protect, updateProfile);

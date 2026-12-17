@@ -1,118 +1,125 @@
 import React from "react";
 import { DataGrid } from "@mui/x-data-grid";
-import { Box, Typography, useTheme } from "@mui/material";
+import { Box, Card, CardContent, Chip, Typography, useTheme } from "@mui/material";
 
 const columns = [
-    {
-        field: "stockName",
-        headerName: "Stock Name",
-        flex: 1.5,
-        minWidth: 170,
+  {
+    field: "stockName",
+    headerName: "Symbol",
+    flex: 1,
+    minWidth: 110,
+    renderCell: (params) => (
+      <Typography sx={{ fontWeight: 700, fontSize: "0.9rem" }}>
+        {params.value}
+      </Typography>
+    ),
+  },
+  {
+    field: "totalQuantity",
+    headerName: "Shares",
+    flex: 0.8,
+    minWidth: 85,
+  },
+  {
+    field: "avgPurchasePrice",
+    headerName: "Avg Cost",
+    flex: 1,
+    minWidth: 115,
+    renderCell: (params) => `$${Number(params.value || 0).toFixed(2)}`,
+  },
+  {
+    field: "currentStockPrice",
+    headerName: "Current Price",
+    flex: 1,
+    minWidth: 120,
+    renderCell: (params) => `$${Number(params.value || 0).toFixed(2)}`,
+  },
+  {
+    field: "gainLossPercentage",
+    headerName: "Return %",
+    flex: 1,
+    minWidth: 130,
+    renderCell: (params) => {
+      const val = Number(params.value || 0);
+      const positive = val >= 0;
+      return (
+        <Chip
+          size="small"
+          label={`${positive ? "+" : ""}${val.toFixed(2)}%`}
+          sx={{
+            fontWeight: 700,
+            fontVariantNumeric: "tabular-nums",
+            color: positive ? "#10b981" : "#f43f5e",
+            bgcolor: positive
+              ? "rgba(16, 185, 129, 0.14)"
+              : "rgba(244, 63, 94, 0.14)",
+          }}
+        />
+      );
     },
-    {
-        field: "totalQuantity",
-        headerName: "Quantity",
-        flex: 1,
-        minWidth: 75,
-    },
-    {
-        field: "avgPurchasePrice",
-        headerName: "Avg Purchase Price",
-        flex: 1,
-        minWidth: 120,
-    },
-    {
-        field: "currentStockPrice",
-        headerName: "Current Stock Price",
-        flex: 1,
-        minWidth: 130,
-    },
-    {
-        field: "gainLossPercentage",
-        headerName: "Gain/Loss Percentage",
-        flex: 1,
-        minWidth: 170,
-    },
-    {
-        field: "totalPortfolioValue",
-        headerName: "Total Portfolio Value",
-        flex: 1,
-        minWidth: 140,
-    },
+  },
+  {
+    field: "totalPortfolioValue",
+    headerName: "Market Value",
+    flex: 1,
+    minWidth: 130,
+    renderCell: (params) => (
+      <Typography sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        ${Number(params.value || 0).toFixed(2)}
+      </Typography>
+    ),
+  },
 ];
 
 export default function PortfolioTable({ rows = [] }) {
-    const theme = useTheme();
+  const theme = useTheme();
 
-    const tableRows = rows.map((row, index) => ({
-        ...row,
-        id: row.id ?? row._id ?? `${row.stockName}-${index}`,
-    }));
+  const tableRows = rows.map((row, index) => ({
+    ...row,
+    id: row.id ?? row._id ?? `${row.stockName}-${index}`,
+  }));
 
-    return (
-        <Box sx={{ overflowX: "auto", maxWidth: "100%" }}>
-            <Typography
-                variant="h4"
-                fontWeight="bold"
-                gutterBottom
-                sx={{
-                    mb: 2,
-                    textAlign: "left",
-                    color: theme.palette.text.primary,
-                }}
-            >
-                Portfolio Table
-            </Typography>
+  return (
+    <Card>
+      <CardContent sx={{ p: 2.5 }}>
+        <Typography variant="h4" sx={{ mb: 2 }}>
+          Open Positions
+        </Typography>
 
-            <Box sx={{ width: "100%", minWidth: 600 }}>
-                <DataGrid
-                    autoHeight
-                    rows={tableRows}
-                    columns={columns}
-                    hideFooter
-                    disableRowSelectionOnClick
-                    disableColumnFilter
-                    disableColumnSelector
-                    disableColumnMenu
-                    disableColumnResize
-                    density="compact"
-                    getRowClassName={(params) =>
-                        params.indexRelativeToCurrentPage % 2 === 0
-                            ? "even"
-                            : "odd"
-                    }
-                    sx={{
-                        border: `1px solid ${theme.palette.accent.main}`,
-                        borderRadius: "8px",
-                        backgroundColor: theme.palette.background.paper,
-
-                        "& .MuiDataGrid-cell": {
-                            color: theme.palette.text.secondary,
-                            fontSize: theme.typography.body2.fontSize,
-                        },
-
-                        "& .MuiDataGrid-columnHeaders": {
-                            backgroundColor: theme.palette.background.default,
-                            borderBottom: `1px solid ${theme.palette.divider}`,
-                            fontWeight: theme.typography.fontWeightBold,
-                            color: theme.palette.text.primary,
-                        },
-
-                        "& .MuiDataGrid-row:hover": {
-                            backgroundColor: theme.palette.action.hover,
-                            cursor: "pointer",
-                        },
-
-                        "& .MuiDataGrid-row.even": {
-                            backgroundColor: theme.palette.background.default,
-                        },
-
-                        "& .MuiDataGrid-row.odd": {
-                            backgroundColor: theme.palette.background.paper,
-                        },
-                    }}
-                />
-            </Box>
+        <Box sx={{ width: "100%", overflowX: "auto" }}>
+          <DataGrid
+            autoHeight
+            rows={tableRows}
+            columns={columns}
+            hideFooter
+            disableRowSelectionOnClick
+            disableColumnFilter
+            disableColumnSelector
+            disableColumnMenu
+            disableColumnResize
+            sx={{
+              minWidth: 640,
+              border: `1px solid ${theme.palette.divider}`,
+              borderRadius: 2.5,
+              backgroundColor: theme.palette.background.paper,
+              "& .MuiDataGrid-cell": {
+                color: theme.palette.text.primary,
+                borderBottom: `1px solid ${theme.palette.divider}`,
+                display: "flex",
+                alignItems: "center",
+              },
+              "& .MuiDataGrid-columnHeaders": {
+                backgroundColor: theme.palette.background.alt,
+                borderBottom: `1px solid ${theme.palette.divider}`,
+                fontWeight: 700,
+              },
+              "& .MuiDataGrid-row:hover": {
+                backgroundColor: theme.palette.action.hover,
+              },
+            }}
+          />
         </Box>
-    );
+      </CardContent>
+    </Card>
+  );
 }

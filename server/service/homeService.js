@@ -14,6 +14,15 @@ const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
 
 const STOCK_CACHE_EXPIRY = 60 * 60 * 1000;
 const dailyStockCache = new Map();
+const intradayStockCache = new Map();
+
+const TIMEFRAME_CONFIG = {
+    "1m": { interval: "1m", range: "1d", cacheMs: 60 * 1000, maxCandles: 240 },
+    "5m": { interval: "5m", range: "5d", cacheMs: 2 * 60 * 1000, maxCandles: 200 },
+    "15m": { interval: "15m", range: "5d", cacheMs: 5 * 60 * 1000, maxCandles: 200 },
+    "1h": { interval: "1h", range: "1mo", cacheMs: 10 * 60 * 1000, maxCandles: 200 },
+    "1d": { interval: "1d", range: "3mo", cacheMs: STOCK_CACHE_EXPIRY, maxCandles: 120 },
+};
 
 
 
@@ -23,6 +32,7 @@ const dailyStockCache = new Map();
 
 
 let lastAlphaVantageRequestTime = 0;
+let alphaVantageCooldownUntil = 0;
 
 const waitForApiLimit = async () => {
     const elapsed = Date.now() - lastAlphaVantageRequestTime;
@@ -37,16 +47,13 @@ const waitForApiLimit = async () => {
     lastAlphaVantageRequestTime = Date.now();
 };
 
-
-
-
-
-
-
-
 const alphaVantageRequest = async (params) => {
     if (!apiKey) {
         throw new Error("ALPHA_VANTAGE_API_KEY is not configured");
+    }
+
+    if (Date.now() < alphaVantageCooldownUntil) {
+        throw new Error("Alpha Vantage rate limit cooldown active");
     }
 
     await waitForApiLimit();
@@ -58,11 +65,16 @@ const alphaVantageRequest = async (params) => {
                 ...params,
                 apikey: apiKey,
             },
-            timeout: 15000,
+            timeout: 8000,
         }
     );
 
-    return response.data;
+    const data = response.data;
+    if (data?.Information || data?.Note) {
+        alphaVantageCooldownUntil = Date.now() + 15 * 60 * 1000;
+    }
+
+    return data;
 };
 
 
@@ -86,18 +98,26 @@ const fetchNews = async () => {
     try {
         const feed = await newsParser.parseURL(feedUrl);
 
-        const articles = (feed.items || []).slice(0, 8).map((item) => ({
-            title: item.title || "Untitled financial news",
-            url: item.link || "",
-            time_published: item.isoDate
-                ? item.isoDate.replace(/[-:TZ.]/g, "").slice(0, 15)
-                : "",
-            summary: item.contentSnippet || item.content || "",
-            source: item.creator || item.source || "Google News",
-            banner_image: "",
-            overall_sentiment_label: "Neutral",
-            topics: [],
-        }));
+        const articles = (feed.items || []).slice(0, 8).map((item) => {
+            const rawSource = item.creator || item.source;
+            const source =
+                typeof rawSource === "string"
+                    ? rawSource
+                    : rawSource?._ || "Google News";
+
+            return {
+                title: item.title || "Untitled financial news",
+                url: item.link || "",
+                time_published: item.isoDate
+                    ? item.isoDate.replace(/[-:TZ.]/g, "").slice(0, 15)
+                    : "",
+                summary: item.contentSnippet || item.content || "",
+                source,
+                banner_image: "",
+                overall_sentiment_label: "Neutral",
+                topics: [],
+            };
+        });
 
         console.log(`Google News returned ${articles.length} articles`);
 
@@ -128,14 +148,14 @@ const yahooRequest = async (url, params = {}) => {
     return response.data;
 };
 
-const getYahooDailyData = async (symbol, range = "3mo") => {
+const getYahooChartData = async (symbol, interval = "1d", range = "3mo", maxCandles = 120) => {
     const encodedSymbol = encodeURIComponent(symbol);
 
     const data = await yahooRequest(
         `https://query1.finance.yahoo.com/v8/finance/chart/${encodedSymbol}`,
         {
             range,
-            interval: "1d",
+            interval,
         }
     );
 
@@ -146,14 +166,17 @@ const getYahooDailyData = async (symbol, range = "3mo") => {
     }
 
     const quote = result.indicators.quote[0];
-    const timeSeries = {};
+    const entries = [];
 
     result.timestamp.forEach((timestamp, index) => {
         const open = quote.open?.[index];
         const high = quote.high?.[index];
         const low = quote.low?.[index];
         const close = quote.close?.[index];
-        const date = new Date(timestamp * 1000).toISOString().slice(0, 10);
+        const key =
+            interval === "1d"
+                ? new Date(timestamp * 1000).toISOString().slice(0, 10)
+                : new Date(timestamp * 1000).toISOString();
 
         if (
             Number.isFinite(open) &&
@@ -161,18 +184,24 @@ const getYahooDailyData = async (symbol, range = "3mo") => {
             Number.isFinite(low) &&
             Number.isFinite(close)
         ) {
-            timeSeries[date] = {
-                "1. open": String(open),
-                "2. high": String(high),
-                "3. low": String(low),
-                "4. close": String(close),
-                "5. volume": String(quote.volume?.[index] ?? 0),
-            };
+            entries.push([
+                key,
+                {
+                    "1. open": String(open),
+                    "2. high": String(high),
+                    "3. low": String(low),
+                    "4. close": String(close),
+                    "5. volume": String(quote.volume?.[index] ?? 0),
+                },
+            ]);
         }
     });
 
+    const sliced = entries.slice(-maxCandles);
+    const timeSeries = Object.fromEntries(sliced);
+
     if (Object.keys(timeSeries).length === 0) {
-        throw new Error(`No valid daily prices returned for ${symbol}`);
+        throw new Error(`No valid prices returned for ${symbol}`);
     }
 
     return {
@@ -180,9 +209,14 @@ const getYahooDailyData = async (symbol, range = "3mo") => {
             "2. Symbol": symbol,
             "3. Last Refreshed": Object.keys(timeSeries).at(-1),
             "4. Data Source": "Yahoo Finance",
+            "5. Interval": interval,
         },
         "Time Series (Daily)": timeSeries,
     };
+};
+
+const getYahooDailyData = async (symbol, range = "3mo") => {
+    return getYahooChartData(symbol, "1d", range, 120);
 };
 
 
@@ -193,37 +227,12 @@ const getYahooDailyData = async (symbol, range = "3mo") => {
 
 
 const fetchGainersAndLosers = async () => {
-    try {
-        const data = await alphaVantageRequest({
-            function: "TOP_GAINERS_LOSERS",
-        });
-
-        if (
-            !data.Information &&
-            !data.Note &&
-            !data["Error Message"] &&
-            Array.isArray(data.top_gainers) &&
-            Array.isArray(data.top_losers) &&
-            Array.isArray(data.most_actively_traded)
-        ) {
-            return {
-                top_gainers: data.top_gainers,
-                top_losers: data.top_losers,
-                most_actively_traded: data.most_actively_traded,
-            };
-        }
-
-        console.warn(
-            "Alpha Vantage market data unavailable; trying Yahoo Finance."
-        );
-    } catch (error) {
-        console.warn("Alpha Vantage market request failed:", error.message);
-    }
-
+    // Use major liquid equities so every mover has valid charts and is tradable.
     const symbols = [
         "NVDA", "AAPL", "MSFT", "AMZN", "GOOGL",
         "META", "TSLA", "AMD", "NFLX", "INTC",
         "JPM", "BAC", "WMT", "ORCL", "COIN",
+        "AVGO", "DIS", "PYPL",
     ];
 
     const responses = await Promise.all(
@@ -274,7 +283,7 @@ const fetchGainersAndLosers = async () => {
     const stocks = responses.filter(Boolean);
 
     if (!stocks.length) {
-        throw new Error("Both market data providers failed");
+        throw new Error("Market data provider failed");
     }
 
     return {
@@ -284,7 +293,7 @@ const fetchGainersAndLosers = async () => {
                     parseFloat(b.change_percentage) -
                     parseFloat(a.change_percentage)
             )
-            .slice(0, 5),
+            .slice(0, 6),
 
         top_losers: [...stocks]
             .sort(
@@ -292,11 +301,11 @@ const fetchGainersAndLosers = async () => {
                     parseFloat(a.change_percentage) -
                     parseFloat(b.change_percentage)
             )
-            .slice(0, 5),
+            .slice(0, 6),
 
         most_actively_traded: [...stocks]
             .sort((a, b) => Number(b.volume) - Number(a.volume))
-            .slice(0, 5),
+            .slice(0, 6),
     };
 };
 
@@ -472,8 +481,54 @@ const fetchStockDaily = async (symbol) => {
 
 
 
-const fetchStockIntraday = async (symbol) => {
-    return fetchStockDaily(symbol);
+// Providers order dates differently, so always sort before picking the newest close.
+const getLatestClose = async (symbol) => {
+    const data = await fetchStockDaily(symbol);
+    const series = data?.["Time Series (Daily)"] || {};
+    const latestDate = Object.keys(series).sort().at(-1);
+    const close = Number(series[latestDate]?.["4. close"]);
+
+    if (!Number.isFinite(close) || close <= 0) {
+        throw new Error(`No price available for ${symbol}`);
+    }
+
+    return Math.round(close * 100) / 100;
+};
+
+const fetchStockIntraday = async (symbol, rawInterval = "1d") => {
+    const normalizedSymbol =
+        typeof symbol === "string" ? symbol.trim().toUpperCase() : "";
+
+    if (!normalizedSymbol) {
+        throw new Error("Stock symbol is required");
+    }
+
+    const tfKey = String(rawInterval || "1d").trim().toLowerCase();
+    const tf = TIMEFRAME_CONFIG[tfKey] || TIMEFRAME_CONFIG["1d"];
+
+    if (tf.interval === "1d") {
+        return fetchStockDaily(normalizedSymbol);
+    }
+
+    const cacheKey = `${normalizedSymbol}:${tf.interval}`;
+    const cached = intradayStockCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < tf.cacheMs) {
+        return cached.data;
+    }
+
+    const data = await getYahooChartData(
+        normalizedSymbol,
+        tf.interval,
+        tf.range,
+        tf.maxCandles
+    );
+
+    intradayStockCache.set(cacheKey, {
+        timestamp: Date.now(),
+        data,
+    });
+
+    return data;
 };
 
 
@@ -489,4 +544,5 @@ module.exports = {
     searchTickers,
     fetchStockIntraday,
     fetchStockDaily,
+    getLatestClose,
 };

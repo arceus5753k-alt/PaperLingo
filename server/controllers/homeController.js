@@ -105,10 +105,10 @@ const getTopGainersLosers = async (req, res) => {
     }
 
     return res.json({
-        top_gainers: marketCache.data.top_gainers.slice(0, 5),
-        top_losers: marketCache.data.top_losers.slice(0, 5),
+        top_gainers: marketCache.data.top_gainers.slice(0, 6),
+        top_losers: marketCache.data.top_losers.slice(0, 6),
         most_actively_traded:
-            marketCache.data.most_actively_traded.slice(0, 5),
+            marketCache.data.most_actively_traded.slice(0, 6),
     });
 };
 
@@ -165,6 +165,10 @@ const getStockIntraday = async (req, res) => {
             typeof req.query.symbol === "string"
                 ? req.query.symbol.trim()
                 : "";
+        const interval =
+            typeof req.query.interval === "string"
+                ? req.query.interval.trim()
+                : "1d";
 
         if (!symbol) {
             return res.status(400).json({
@@ -172,7 +176,7 @@ const getStockIntraday = async (req, res) => {
             });
         }
 
-        const data = await fetchStockIntraday(symbol);
+        const data = await fetchStockIntraday(symbol, interval);
 
         return res.status(200).json(data);
     } catch (error) {

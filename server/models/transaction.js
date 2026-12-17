@@ -45,18 +45,24 @@ const generateRandomString = (length) => {
     return result;
 };
 
-transactionSchema.pre('save', async function (next) {
-    let unique = false;
-    while (!unique) {
-        const shortTimestamp = Date.now().toString().slice(-6);
-        const randomString = generateRandomString(4);
-        this.transactionId = `TXN${shortTimestamp}${randomString}`;
-
-        const existingTransaction = await mongoose.model("Transaction").findOne({ transactionId: this.transactionId });
-        unique = !existingTransaction;
+transactionSchema.pre("save", async function () {
+    if (!this.totalTransactionValue && this.quantity && this.pricePerShare) {
+        this.totalTransactionValue = Math.round(this.quantity * this.pricePerShare * 100) / 100;
     }
 
-    next();
+    if (!this.transactionId) {
+        let unique = false;
+        while (!unique) {
+            const shortTimestamp = Date.now().toString().slice(-6);
+            const randomString = generateRandomString(4);
+            this.transactionId = `TXN${shortTimestamp}${randomString}`;
+
+            const existingTransaction = await mongoose
+                .model("Transaction")
+                .findOne({ transactionId: this.transactionId });
+            unique = !existingTransaction;
+        }
+    }
 });
 
 module.exports = mongoose.model("Transaction", transactionSchema);

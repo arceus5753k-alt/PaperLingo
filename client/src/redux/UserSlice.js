@@ -1,24 +1,46 @@
-import { createSlice } from '@reduxjs/toolkit';
-import Cookies from 'js-cookie';
+import { createSlice } from "@reduxjs/toolkit";
+import Cookies from "js-cookie";
 
-const loadUserInfoFromCookies = () => {
-    const userInfo = Cookies.get('userInfo');
-    return userInfo ? JSON.parse(userInfo) : null;
+const loadUserInfo = () => {
+    try {
+        const stored = localStorage.getItem("user");
+        if (stored) {
+            return JSON.parse(stored);
+        }
+        const cookieUser = Cookies.get("userInfo");
+        if (cookieUser) {
+            const parsed = JSON.parse(cookieUser);
+            localStorage.setItem("user", JSON.stringify(parsed));
+            Cookies.remove("userInfo");
+            return parsed;
+        }
+    } catch {
+        localStorage.removeItem("user");
+        Cookies.remove("userInfo");
+    }
+    return null;
 };
 
 const userSlice = createSlice({
-    name: 'user',
+    name: "user",
     initialState: {
-        userInfo: loadUserInfoFromCookies(), 
+        userInfo: loadUserInfo(),
     },
     reducers: {
         setUser: (state, action) => {
-            state.userInfo = action.payload; 
-            Cookies.set('userInfo', JSON.stringify(action.payload), { expires: 1 });
+            state.userInfo = action.payload;
+            try {
+                // Store in localStorage so large base64 avatars do not overflow 4KB cookie limits.
+                localStorage.setItem("user", JSON.stringify(action.payload));
+                Cookies.remove("userInfo");
+            } catch {
+                // Ignore storage quota errors if avatar is very large.
+            }
         },
         clearUser: (state) => {
-            state.userInfo = null; 
-            Cookies.remove('userInfo');
+            state.userInfo = null;
+            localStorage.removeItem("user");
+            Cookies.remove("userInfo");
         },
     },
 });
