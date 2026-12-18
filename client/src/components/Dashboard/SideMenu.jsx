@@ -91,7 +91,9 @@ export default function SideMenu() {
           >
             {isOpen ? <ChevronLeftIcon /> : <ChevronRightIcon />}
           </IconButton>
+
         </DrawerHeader>
+
         <Divider />
 
         <List sx={{ px: 1.25, py: 1.5, display: "flex", flexDirection: "column", gap: 0.5 }}>
@@ -132,6 +134,7 @@ export default function SideMenu() {
                     >
                       {item.icon}
                     </ListItemIcon>
+
                     {isOpen && (
                       <ListItemText
                         primary={item.label}
@@ -141,10 +144,14 @@ export default function SideMenu() {
                           color: active ? theme.palette.text.primary : "inherit",
                         }}
                       />
+
                     )}
                   </ListItemButton>
+
                 </Tooltip>
+
               </ListItem>
+
             );
           })}
         </List>
@@ -178,6 +185,7 @@ export default function SideMenu() {
           >
             {initials}
           </Avatar>
+
           {isOpen && (
             <>
               <Box
@@ -191,6 +199,7 @@ export default function SideMenu() {
                 >
                   {userInfo ? userInfo.name : "Guest"}
                 </Typography>
+
                 <Typography
                   variant="caption"
                   noWrap
@@ -198,12 +207,18 @@ export default function SideMenu() {
                 >
                   {userInfo ? userInfo.email : ""}
                 </Typography>
+
               </Box>
+
               <OptionsMenu />
             </>
+
           )}
         </Stack>
+
       </Drawer>
+
     </Box>
+
   );
 }

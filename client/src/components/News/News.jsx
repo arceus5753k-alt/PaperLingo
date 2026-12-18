@@ -28,9 +28,11 @@ const News = () => {
     <Box>
       <Box sx={{ mb: 2 }}>
         <Typography variant="h3">Latest Market News</Typography>
+
         <Typography variant="body2" color="text.secondary">
           Curated finance headlines to inform your paper trades
         </Typography>
+
       </Box>
 
       {loading ? (
@@ -38,15 +40,21 @@ const News = () => {
           {[0, 1, 2, 3].map((idx) => (
             <Grid item xs={12} lg={6} key={idx}>
               <Skeleton variant="rounded" height={128} sx={{ borderRadius: 3 }} />
+
             </Grid>
+
           ))}
         </Grid>
+
       ) : error ? (
         <Typography color="text.secondary">{error}</Typography>
+
       ) : (
         <NewsList articles={news} />
+
       )}
     </Box>
+
   );
 };
 

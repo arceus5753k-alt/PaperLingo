@@ -9,8 +9,6 @@ const getPortfolioData = async (req, res) => {
 
         const portfolio = {};
 
-        
-
         for (const transaction of transactions) {
             const {
                 stockName,
@@ -60,8 +58,6 @@ const getPortfolioData = async (req, res) => {
                 }
             }
         }
-
-        
 
         const activeHoldings = Object.values(portfolio).filter(
             (item) => item.totalQuantity > 0

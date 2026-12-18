@@ -93,7 +93,9 @@ export default function Dashboard() {
             <Box sx={{ width: "100%", minWidth: 0 }}>
               <Outlet />
             </Box>
+
           </Stack>
+
         </Box>
 
         <Tooltip title={openChatbot ? "Close AI Tutor" : "Ask PaperLingo AI"}>
@@ -118,6 +120,7 @@ export default function Dashboard() {
           >
             {openChatbot ? <CloseRoundedIcon /> : <AutoAwesomeRoundedIcon />}
           </Fab>
+
         </Tooltip>
 
         <Zoom in={openChatbot} unmountOnExit>
@@ -135,9 +138,14 @@ export default function Dashboard() {
             }}
           >
             <ChatBot onClose={() => setOpenChatbot(false)} />
+
           </Box>
+
         </Zoom>
+
       </Box>
+
     </>
+
   );
 }

@@ -91,7 +91,6 @@ const updateProfile = async (req, res) => {
             user.username = normalizedUsername;
         }
 
-        // Email is verified by OTP at sign-up, so it cannot be swapped here.
         if (email !== undefined && String(email).trim().toLowerCase() !== user.email) {
             return res.status(400).json({
                 message: "Email address cannot be changed.",

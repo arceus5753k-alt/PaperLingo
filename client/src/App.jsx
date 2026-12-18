@@ -40,7 +40,9 @@ function PageLoader() {
             }}
         >
             <CircularProgress size={34} />
+
         </Box>
+
     );
 }
 
@@ -55,28 +57,45 @@ function App() {
                 <Suspense fallback={<PageLoader />}>
                     <Routes>
                         <Route path="/signin" element={<SignIn />} />
+
                         <Route path="/signup" element={<SignUp />} />
+
                         <Route path="/verify-otp" element={<VerifyOTP />} />
+
                         <Route path="/forgot-password" element={<ForgotPassword />} />
+
                         <Route path="/confirmpassword/:id/:token" element={<Navigate to="/forgot-password" replace />} />
 
                         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>}>
+
                             <Route index element={<Navigate to="home" replace />} />
+
                             <Route path="home" element={<Home />} />
+
                             <Route path="portfolio" element={<Portfolio />} />
+
                             <Route path="transaction-history" element={<TransactionHistory />} />
+
                             <Route path="earn-points" element={<EarnPoints />} />
+
                             <Route path="trade" element={<BuySellNew />} />
+
                         </Route>
 
                         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
                         <Route path="/" element={<LandingPage />} />
+
                         <Route path="*" element={<Navigate to="/" replace />} />
+
                     </Routes>
+
                 </Suspense>
+
             </ThemeProvider>
+
         </Router>
+
     );
 }
 

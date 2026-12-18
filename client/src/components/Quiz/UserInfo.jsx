@@ -24,7 +24,9 @@ const UserInfo = ({ points, balance, pointsLoading }) => {
         {pointsLoading ? (
           <Box sx={{ py: 4, display: "flex", justifyContent: "center" }}>
             <CircularProgress size={28} />
+
           </Box>
+
         ) : (
           <Stack spacing={2}>
             <Box
@@ -51,14 +53,18 @@ const UserInfo = ({ points, balance, pointsLoading }) => {
               >
                 <EmojiEventsRoundedIcon />
               </Box>
+
               <Box>
                 <Typography variant="caption" color="text.secondary">
                   Total Quiz Points
                 </Typography>
+
                 <Typography variant="h3" sx={{ fontWeight: 800 }}>
                   {points !== null ? points : 0}
                 </Typography>
+
               </Box>
+
             </Box>
 
             <Box
@@ -85,10 +91,12 @@ const UserInfo = ({ points, balance, pointsLoading }) => {
               >
                 <AccountBalanceWalletRoundedIcon />
               </Box>
+
               <Box>
                 <Typography variant="caption" color="text.secondary">
                   Virtual Cash Balance
                 </Typography>
+
                 <Typography
                   variant="h3"
                   sx={{ fontWeight: 800, fontVariantNumeric: "tabular-nums" }}
@@ -98,12 +106,18 @@ const UserInfo = ({ points, balance, pointsLoading }) => {
                     maximumFractionDigits: 2,
                   })}
                 </Typography>
+
               </Box>
+
             </Box>
+
           </Stack>
+
         )}
       </CardContent>
+
     </Card>
+
   );
 };
 

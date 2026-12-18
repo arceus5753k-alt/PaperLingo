@@ -5,7 +5,7 @@ const API_BASE_URL =
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  // Show an error instead of loading forever. Allows for a sleeping server to wake up.
+
   timeout: 70000,
   headers: {
     "Content-Type": "application/json",
@@ -25,7 +25,6 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// If the login token is expired or invalid, send the user back to sign in.
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {

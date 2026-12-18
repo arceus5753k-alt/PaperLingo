@@ -36,6 +36,7 @@ export default function PageViewsBarChart({ rows = [] }) {
         <Typography variant="h4" gutterBottom>
           Holdings Breakdown
         </Typography>
+
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Current market value per stock position
         </Typography>
@@ -53,7 +54,9 @@ export default function PageViewsBarChart({ rows = [] }) {
             <Typography variant="body2" color="text.secondary">
               Buy your first stock in the Trade tab to see your holdings chart.
             </Typography>
+
           </Box>
+
         ) : (
           <BarChart
             borderRadius={8}
@@ -87,8 +90,11 @@ export default function PageViewsBarChart({ rows = [] }) {
               },
             }}
           />
+
         )}
       </CardContent>
+
     </Card>
+
   );
 }

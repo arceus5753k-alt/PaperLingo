@@ -77,6 +77,7 @@ export default function UserStockshare({ portfolioData }) {
         <Typography variant="h4" gutterBottom>
           Allocation
         </Typography>
+
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
           Share of portfolio value
         </Typography>
@@ -95,10 +96,13 @@ export default function UserStockshare({ portfolioData }) {
             <Typography variant="h6" color="text.secondary" sx={{ mb: 0.5 }}>
               No active positions
             </Typography>
+
             <Typography variant="body2" color="text.secondary">
               Your portfolio allocation will appear here.
             </Typography>
+
           </Box>
+
         ) : (
           <>
             <Box
@@ -146,6 +150,7 @@ export default function UserStockshare({ portfolioData }) {
                 <Typography variant="caption" color="text.secondary" display="block">
                   Total
                 </Typography>
+
                 <Typography
                   variant="h6"
                   sx={{ fontWeight: 800, fontVariantNumeric: "tabular-nums" }}
@@ -155,7 +160,9 @@ export default function UserStockshare({ portfolioData }) {
                     maximumFractionDigits: 2,
                   })}
                 </Typography>
+
               </Box>
+
             </Box>
 
             <Stack spacing={1.5} sx={{ maxHeight: 165, overflowY: "auto", pr: 0.5 }}>
@@ -170,6 +177,7 @@ export default function UserStockshare({ portfolioData }) {
                     <Typography variant="body2" fontWeight={600}>
                       {stock.name}
                     </Typography>
+
                     <Typography
                       variant="body2"
                       color="text.secondary"
@@ -177,7 +185,9 @@ export default function UserStockshare({ portfolioData }) {
                     >
                       {stock.percentage.toFixed(1)}%
                     </Typography>
+
                   </Stack>
+
                   <LinearProgress
                     variant="determinate"
                     value={stock.percentage}
@@ -190,12 +200,18 @@ export default function UserStockshare({ portfolioData }) {
                       },
                     }}
                   />
+
                 </Box>
+
               ))}
             </Stack>
+
           </>
+
         )}
       </CardContent>
+
     </Card>
+
   );
 }

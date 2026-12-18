@@ -42,10 +42,13 @@ const MarketOverview = () => {
       >
         <Box>
           <Typography variant="h3">Market Overview</Typography>
+
           <Typography variant="body2" color="text.secondary">
             Click any ticker to open it in the trading terminal
           </Typography>
+
         </Box>
+
       </Box>
 
       {loading ? (
@@ -53,12 +56,16 @@ const MarketOverview = () => {
           {[0, 1, 2, 3].map((idx) => (
             <Grid item xs={12} md={6} key={idx}>
               <Skeleton variant="rounded" height={76} sx={{ borderRadius: 3 }} />
+
             </Grid>
+
           ))}
         </Grid>
+
       ) : error ? (
         <Box sx={{ py: 3, display: "flex", alignItems: "center", gap: 2 }}>
           <Typography color="text.secondary">{error}</Typography>
+
           <Button
             size="small"
             variant="outlined"
@@ -67,11 +74,15 @@ const MarketOverview = () => {
           >
             Retry
           </Button>
+
         </Box>
+
       ) : (
         <GainersLosersList data={stockData} />
+
       )}
     </Box>
+
   );
 };
 

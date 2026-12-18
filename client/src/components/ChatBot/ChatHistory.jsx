@@ -43,10 +43,13 @@ const ChatHistory = ({ chatHistory }) => {
             }}
           >
             <ReactMarkdown>{message.message}</ReactMarkdown>
+
           </Box>
+
         );
       })}
     </>
+
   );
 };
 

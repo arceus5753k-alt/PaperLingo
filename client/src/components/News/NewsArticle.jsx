@@ -99,10 +99,12 @@ const NewsArticle = ({ article, delay = 0 }) => {
                 color: theme.palette.primary.main,
               }}
             />
+
             {formattedDate && (
               <Typography variant="caption" color="text.secondary">
                 {formattedDate}
               </Typography>
+
             )}
           </Box>
 
@@ -143,6 +145,7 @@ const NewsArticle = ({ article, delay = 0 }) => {
             >
               {article.summary}
             </Typography>
+
           )}
         </Box>
 
@@ -164,7 +167,9 @@ const NewsArticle = ({ article, delay = 0 }) => {
             }}
           >
             Read article <OpenInNewRoundedIcon sx={{ fontSize: 13 }} />
+
           </Typography>
+
         )}
       </CardContent>
 
@@ -190,9 +195,12 @@ const NewsArticle = ({ article, delay = 0 }) => {
               borderRadius: 2,
             }}
           />
+
         </Box>
+
       )}
     </Card>
+
   );
 };
 

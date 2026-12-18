@@ -147,9 +147,11 @@ function SignIn() {
             >
               <ShowChart />
             </Box>
+
             <Typography sx={{ fontWeight: 800, fontSize: 18 }}>
               PaperLingo
             </Typography>
+
           </Box>
 
           <Button
@@ -161,6 +163,7 @@ function SignIn() {
           >
             Home
           </Button>
+
         </Box>
 
         <Typography
@@ -169,6 +172,7 @@ function SignIn() {
         >
           Welcome back
         </Typography>
+
         <Typography sx={{ color: "#94a3b8", fontSize: 14, mb: 3 }}>
           Sign in to access your virtual portfolio and AI market tutor.
         </Typography>
@@ -177,6 +181,7 @@ function SignIn() {
           <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2.5 }}>
             {error}
           </Alert>
+
         )}
 
         <Box
@@ -199,7 +204,9 @@ function SignIn() {
               startAdornment: (
                 <InputAdornment position="start">
                   <EmailOutlined sx={{ color: "#94a3b8", fontSize: 20 }} />
+
                 </InputAdornment>
+
               ),
             }}
           />
@@ -219,7 +226,9 @@ function SignIn() {
               startAdornment: (
                 <InputAdornment position="start">
                   <LockOutlined sx={{ color: "#94a3b8", fontSize: 20 }} />
+
                 </InputAdornment>
+
               ),
               endAdornment: (
                 <InputAdornment position="end">
@@ -231,7 +240,9 @@ function SignIn() {
                   >
                     {showPassword ? <VisibilityOff /> : <Visibility />}
                   </IconButton>
+
                 </InputAdornment>
+
               ),
             }}
           />
@@ -248,6 +259,7 @@ function SignIn() {
             >
               Forgot password?
             </Link>
+
           </Box>
 
           <Button
@@ -270,6 +282,7 @@ function SignIn() {
           >
             {loading ? <CircularProgress size={22} color="inherit" /> : "Sign In"}
           </Button>
+
         </Box>
 
         <Typography
@@ -287,9 +300,13 @@ function SignIn() {
           >
             Create one free
           </Link>
+
         </Typography>
+
       </Box>
+
     </Box>
+
   );
 }
 

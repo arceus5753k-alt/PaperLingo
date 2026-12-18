@@ -42,7 +42,6 @@ const getHoldings = async (userId, symbol) => {
     );
 };
 
-// Runs one trade at a time per user, so two quick clicks cannot spend or sell twice.
 const queues = new Map();
 const withUserLock = (userId, task) => {
     const key = String(userId);
@@ -93,7 +92,6 @@ exports.addTransaction = async (req, res) => {
         return res.status(400).json({ message: "Quantity must be a whole number of 1 or more" });
     }
 
-    // The price always comes from the server, never from the browser.
     let pricePerShare;
     try {
         pricePerShare = await getLatestClose(symbol);
@@ -135,7 +133,7 @@ exports.addTransaction = async (req, res) => {
 
                 return res.status(200).json({ transaction, updatedBalance: user.balance });
             } catch (error) {
-                // Undo the balance change if the trade could not be recorded.
+
                 await User.updateOne(
                     { _id: userId },
                     { $inc: { balance: isBuy ? totalTransactionValue : -totalTransactionValue } }

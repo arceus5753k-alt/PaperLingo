@@ -62,8 +62,6 @@ const buttonStyle = {
   },
 };
 
-
-
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
@@ -87,8 +85,6 @@ export default function ForgotPasswordPage() {
     setMessage("");
     setError("");
   };
-
-  
 
   const sendOTP = async (e) => {
     e.preventDefault();
@@ -130,8 +126,6 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  
-
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
     clearAlerts();
@@ -153,8 +147,6 @@ export default function ForgotPasswordPage() {
       setLoading(false);
     }
   };
-
-  
 
   const handleReset = async (e) => {
     e.preventDefault();
@@ -229,8 +221,10 @@ export default function ForgotPasswordPage() {
         >
           {step === 1 ? (
             <LockReset sx={{ fontSize: 29 }} />
+
           ) : (
             <MarkEmailRead sx={{ fontSize: 29 }} />
+
           )}
         </Box>
 
@@ -249,11 +243,13 @@ export default function ForgotPasswordPage() {
           <Alert severity="success" sx={{ mb: 2, borderRadius: 2, overflowWrap: "anywhere" }}>
             {message}
           </Alert>
+
         )}
         {error && (
           <Alert severity="error" sx={{ mb: 2, borderRadius: 2, overflowWrap: "anywhere" }}>
             {error}
           </Alert>
+
         )}
 
         {step === 1 && (
@@ -273,14 +269,19 @@ export default function ForgotPasswordPage() {
                 startAdornment: (
                   <InputAdornment position="start">
                     <MailOutline sx={{ color: "#818cf8" }} />
+
                   </InputAdornment>
+
                 ),
               }}
             />
+
             <Button fullWidth type="submit" variant="contained" disabled={loading} sx={buttonStyle}>
               {loading ? <CircularProgress size={22} color="inherit" /> : "Send verification code"}
             </Button>
+
           </Box>
+
         )}
 
         {step === 2 && (
@@ -301,6 +302,7 @@ export default function ForgotPasswordPage() {
               disabled={loading}
               sx={inputStyle}
             />
+
             <Box sx={{ display: "flex", justifyContent: "flex-end", mt: -1 }}>
               <Button
                 type="button"
@@ -310,11 +312,15 @@ export default function ForgotPasswordPage() {
               >
                 {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
               </Button>
+
             </Box>
+
             <Button fullWidth type="submit" variant="contained" disabled={loading} sx={buttonStyle}>
               {loading ? <CircularProgress size={22} color="inherit" /> : "Verify code"}
             </Button>
+
           </Box>
+
         )}
 
         {step === 3 && (
@@ -341,10 +347,13 @@ export default function ForgotPasswordPage() {
                     >
                       {showPassword ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
+
                   </InputAdornment>
+
                 ),
               }}
             />
+
             <TextField
               required
               fullWidth
@@ -356,16 +365,20 @@ export default function ForgotPasswordPage() {
               disabled={loading}
               sx={inputStyle}
             />
+
             <Button fullWidth type="submit" variant="contained" disabled={loading} sx={buttonStyle}>
               {loading ? <CircularProgress size={22} color="inherit" /> : "Reset password"}
             </Button>
+
           </Box>
+
         )}
 
         {step === 4 && (
           <Button component={Link} to="/signin" fullWidth variant="contained" sx={buttonStyle}>
             Back to sign in
           </Button>
+
         )}
 
         {step !== 4 && (
@@ -377,8 +390,11 @@ export default function ForgotPasswordPage() {
           >
             Back to sign in
           </Button>
+
         )}
       </Box>
+
     </Box>
+
   );
 }

@@ -11,7 +11,6 @@ exports.protect = async (req, res, next) => {
         token = req.headers.authorization.split(" ")[1];
     }
 
-
     if (!token) {
         return res.status(401).json({ message: "Not authorized 1" });
     }
@@ -19,7 +18,6 @@ exports.protect = async (req, res, next) => {
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-        // A password-reset token must not work as a login token.
         if (decoded.purpose) {
             return res.status(401).json({ message: "Not authorized" });
         }
@@ -32,14 +30,13 @@ exports.protect = async (req, res, next) => {
 
         const changedAt = req.user.passwordChangedAt;
 
-        // Changing the password signs out every older session.
         if (changedAt && decoded.iat < Math.floor(changedAt.getTime() / 1000)) {
             return res.status(401).json({ message: "Session expired. Please sign in again." });
         }
 
         next();
     } catch (error) {
-        console.error("Error verifying token:", error.message); 
+        console.error("Error verifying token:", error.message);
 
         res.status(401).json({ message: "Not authorized 2" });
     }

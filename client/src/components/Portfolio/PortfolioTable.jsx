@@ -12,6 +12,7 @@ const columns = [
       <Typography sx={{ fontWeight: 700, fontSize: "0.9rem" }}>
         {params.value}
       </Typography>
+
     ),
   },
   {
@@ -55,6 +56,7 @@ const columns = [
               : "rgba(244, 63, 94, 0.14)",
           }}
         />
+
       );
     },
   },
@@ -67,6 +69,7 @@ const columns = [
       <Typography sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
         ${Number(params.value || 0).toFixed(2)}
       </Typography>
+
     ),
   },
 ];
@@ -118,8 +121,12 @@ export default function PortfolioTable({ rows = [] }) {
               },
             }}
           />
+
         </Box>
+
       </CardContent>
+
     </Card>
+
   );
 }

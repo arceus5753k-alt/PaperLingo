@@ -85,10 +85,13 @@ const TickerSearch = ({ onSelectStock, compact = false }) => {
             <Typography variant="h3" gutterBottom>
               Trading Terminal
             </Typography>
+
             <Typography variant="body2" color="text.secondary">
               Search any stock symbol or pick a popular ticker to view charts and place paper orders.
             </Typography>
+
           </Box>
+
         )}
 
         <Stack
@@ -113,6 +116,7 @@ const TickerSearch = ({ onSelectStock, compact = false }) => {
                 <InputAdornment position="start">
                   <SearchRoundedIcon color="action" />
                 </InputAdornment>
+
               ),
             }}
           />
@@ -129,7 +133,9 @@ const TickerSearch = ({ onSelectStock, compact = false }) => {
             }}
           >
             {loading ? <CircularProgress color="inherit" size={22} /> : "Search"}
+
           </Button>
+
         </Stack>
 
         <Stack
@@ -142,6 +148,7 @@ const TickerSearch = ({ onSelectStock, compact = false }) => {
           <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
             Popular:
           </Typography>
+
           {POPULAR_TICKERS.map((ticker) => (
             <Chip
               key={ticker.symbol}
@@ -159,6 +166,7 @@ const TickerSearch = ({ onSelectStock, compact = false }) => {
                 },
               }}
             />
+
           ))}
         </Stack>
 
@@ -171,6 +179,7 @@ const TickerSearch = ({ onSelectStock, compact = false }) => {
           >
             {message}
           </Typography>
+
         )}
 
         {options.length > 0 && (
@@ -195,13 +204,19 @@ const TickerSearch = ({ onSelectStock, compact = false }) => {
                     secondary={option.name}
                     primaryTypographyProps={{ fontWeight: 700 }}
                   />
+
                 </ListItemButton>
+
               </ListItem>
+
             ))}
           </List>
+
         )}
       </CardContent>
+
     </Card>
+
   );
 };
 

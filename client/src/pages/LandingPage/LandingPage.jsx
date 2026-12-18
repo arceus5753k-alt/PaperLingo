@@ -113,14 +113,20 @@ const LandingPage = () => {
           <a href="#top" className="lp-brand">
             <span className="lp-brand-badge">
               <LineChart size={20} />
+
             </span>
+
             <span>PaperLingo</span>
+
           </a>
 
           <div className="lp-nav-links">
             <a href="#features">Features</a>
+
             <a href="#how-it-works">How It Works</a>
+
             <a href="#faq">FAQ</a>
+
           </div>
 
           <div className="lp-nav-actions">
@@ -130,7 +136,9 @@ const LandingPage = () => {
                 className="lp-btn-primary"
               >
                 Open Dashboard <ArrowRight size={16} />
+
               </button>
+
             ) : (
               <>
                 <button
@@ -139,16 +147,22 @@ const LandingPage = () => {
                 >
                   Sign In
                 </button>
+
                 <button
                   onClick={() => navigate("/signup")}
                   className="lp-btn-primary"
                 >
                   Get Started <ArrowRight size={16} />
+
                 </button>
+
               </>
+
             )}
           </div>
+
         </nav>
+
       </div>
 
       <main id="top" className="lp-container">
@@ -156,12 +170,15 @@ const LandingPage = () => {
           <div>
             <div className="lp-pill">
               <Sparkles size={14} />
+
               <span>AI-Powered Paper Trading &amp; Market Academy</span>
+
             </div>
 
             <h1 className="lp-hero-title">
               Learn Stock Trading with{" "}
               <span className="lp-gradient-text">Zero Risk.</span>
+
             </h1>
 
             <p className="lp-hero-desc">
@@ -179,29 +196,42 @@ const LandingPage = () => {
               >
                 {isAuthenticated ? "Go to Workspace" : "Start Trading Free"}
                 <ArrowRight size={17} />
+
               </button>
+
               <button
                 onClick={() => navigate("/signin")}
                 className="lp-btn-ghost"
               >
                 Sign In to Portfolio
               </button>
+
             </div>
 
             <div className="lp-hero-stats">
               <div>
                 <div className="lp-stat-val">$10,000</div>
+
                 <div className="lp-stat-label">Starting virtual balance</div>
+
               </div>
+
               <div>
                 <div className="lp-stat-val">100% Free</div>
+
                 <div className="lp-stat-label">Risk-free market sandbox</div>
+
               </div>
+
               <div>
                 <div className="lp-stat-val">AI Tutor</div>
+
                 <div className="lp-stat-label">Instant answers &amp; quizzes</div>
+
               </div>
+
             </div>
+
           </div>
 
           <div className="lp-preview-card">
@@ -211,7 +241,9 @@ const LandingPage = () => {
                 <span style={{ fontWeight: 700, fontSize: "0.95rem" }}>
                   Paper Trading Simulator
                 </span>
+
               </div>
+
               <span
                 style={{
                   fontSize: "0.75rem",
@@ -224,6 +256,7 @@ const LandingPage = () => {
               >
                 LIVE SANDBOX
               </span>
+
             </div>
 
             <img
@@ -235,30 +268,44 @@ const LandingPage = () => {
             <div className="lp-ticker-strip">
               <div className="lp-ticker-mini">
                 <strong>AAPL</strong>
+
                 <span>+1.84%</span>
+
               </div>
+
               <div className="lp-ticker-mini">
                 <strong>NVDA</strong>
+
                 <span>+3.42%</span>
+
               </div>
+
               <div className="lp-ticker-mini">
                 <strong>MSFT</strong>
+
                 <span>+1.12%</span>
+
               </div>
+
             </div>
+
           </div>
+
         </section>
 
         <section id="features" className="lp-section">
           <div className="lp-section-head">
             <div className="lp-section-eyebrow">Everything You Need</div>
+
             <h2 className="lp-section-title">
               Built like a modern brokerage, designed for learning
             </h2>
+
             <p className="lp-section-sub">
               Practice every step of the investing workflow—from reading charts
               to tracking portfolio performance.
             </p>
+
           </div>
 
           <div className="lp-bento">
@@ -268,39 +315,55 @@ const LandingPage = () => {
                 <div key={feature.title} className="lp-card">
                   <div className="lp-icon-box">
                     <Icon size={22} />
+
                   </div>
+
                   <h3>{feature.title}</h3>
+
                   <p>{feature.description}</p>
+
                 </div>
+
               );
             })}
           </div>
+
         </section>
 
         <section id="how-it-works" className="lp-section">
           <div className="lp-section-head">
             <div className="lp-section-eyebrow">How It Works</div>
+
             <h2 className="lp-section-title">From sign up to your first trade</h2>
+
             <p className="lp-section-sub">
               Four simple steps to build lasting market confidence.
             </p>
+
           </div>
 
           <div className="lp-steps">
             {STEPS.map((item) => (
               <div key={item.step} className="lp-card">
                 <div className="lp-step-num">{item.step}</div>
+
                 <h3>{item.title}</h3>
+
                 <p>{item.description}</p>
+
               </div>
+
             ))}
           </div>
+
         </section>
 
         <section id="faq" className="lp-section">
           <div className="lp-section-head">
             <div className="lp-section-eyebrow">FAQ</div>
+
             <h2 className="lp-section-title">Frequently Asked Questions</h2>
+
           </div>
 
           <div className="lp-faq-list">
@@ -314,6 +377,7 @@ const LandingPage = () => {
                     onClick={() => setOpenIndex(isOpen ? null : index)}
                   >
                     <span>{item.question}</span>
+
                     <ChevronDown
                       size={18}
                       style={{
@@ -322,18 +386,24 @@ const LandingPage = () => {
                         flexShrink: 0,
                       }}
                     />
+
                   </button>
+
                   {isOpen && <p className="lp-faq-answer">{item.answer}</p>}
+
                 </div>
+
               );
             })}
           </div>
+
         </section>
 
         <div className="lp-cta-banner">
           <h2 className="lp-section-title" style={{ marginBottom: "0.75rem" }}>
             Ready to place your first risk-free trade?
           </h2>
+
           <p
             className="lp-section-sub"
             style={{ margin: "0 auto 1.75rem", maxWidth: 520 }}
@@ -341,6 +411,7 @@ const LandingPage = () => {
             Join PaperLingo today, claim your $10,000 virtual cash balance, and
             start practicing with live market insights.
           </p>
+
           <button
             onClick={() =>
               navigate(isAuthenticated ? "/dashboard/home" : "/signup")
@@ -349,15 +420,20 @@ const LandingPage = () => {
           >
             {isAuthenticated ? "Open Dashboard" : "Create Free Account"}
             <ArrowRight size={17} />
+
           </button>
+
         </div>
+
       </main>
 
       <footer className="lp-footer">
         PaperLingo &copy; {new Date().getFullYear()} &middot; Educational Paper
         Trading Platform
       </footer>
+
     </div>
+
   );
 };
 

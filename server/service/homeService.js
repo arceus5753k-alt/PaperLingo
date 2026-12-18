@@ -5,13 +5,6 @@ require("dotenv").config();
 
 const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
 
-
-
-
-
-
-
-
 const STOCK_CACHE_EXPIRY = 60 * 60 * 1000;
 const dailyStockCache = new Map();
 const intradayStockCache = new Map();
@@ -23,13 +16,6 @@ const TIMEFRAME_CONFIG = {
     "1h": { interval: "1h", range: "1mo", cacheMs: 10 * 60 * 1000, maxCandles: 200 },
     "1d": { interval: "1d", range: "3mo", cacheMs: STOCK_CACHE_EXPIRY, maxCandles: 120 },
 };
-
-
-
-
-
-
-
 
 let lastAlphaVantageRequestTime = 0;
 let alphaVantageCooldownUntil = 0;
@@ -77,13 +63,6 @@ const alphaVantageRequest = async (params) => {
     return data;
 };
 
-
-
-
-
-
-
-
 const newsParser = new Parser({
     timeout: 15000,
     headers: {
@@ -127,13 +106,6 @@ const fetchNews = async () => {
         throw new Error("Failed to fetch financial news.");
     }
 };
-
-
-
-
-
-
-
 
 const yahooRequest = async (url, params = {}) => {
     const response = await axios.get(url, {
@@ -219,15 +191,8 @@ const getYahooDailyData = async (symbol, range = "3mo") => {
     return getYahooChartData(symbol, "1d", range, 120);
 };
 
-
-
-
-
-
-
-
 const fetchGainersAndLosers = async () => {
-    // Use major liquid equities so every mover has valid charts and is tradable.
+
     const symbols = [
         "NVDA", "AAPL", "MSFT", "AMZN", "GOOGL",
         "META", "TSLA", "AMD", "NFLX", "INTC",
@@ -309,13 +274,6 @@ const fetchGainersAndLosers = async () => {
     };
 };
 
-
-
-
-
-
-
-
 const searchYahooFinance = async (keyword) => {
     const data = await yahooRequest(
         "https://query1.finance.yahoo.com/v1/finance/search",
@@ -389,13 +347,6 @@ const searchTickers = async (keyword) => {
     }
 };
 
-
-
-
-
-
-
-
 const fetchStockDaily = async (symbol) => {
     const normalizedSymbol =
         typeof symbol === "string" ? symbol.trim().toUpperCase() : "";
@@ -413,8 +364,6 @@ const fetchStockDaily = async (symbol) => {
         console.log(`Using cached stock data for ${normalizedSymbol}`);
         return cachedStock.data;
     }
-
-    
 
     try {
         const data = await alphaVantageRequest({
@@ -447,8 +396,6 @@ const fetchStockDaily = async (symbol) => {
         );
     }
 
-    
-
     try {
         const data = await getYahooDailyData(normalizedSymbol);
 
@@ -474,14 +421,6 @@ const fetchStockDaily = async (symbol) => {
     }
 };
 
-
-
-
-
-
-
-
-// Providers order dates differently, so always sort before picking the newest close.
 const getLatestClose = async (symbol) => {
     const data = await fetchStockDaily(symbol);
     const series = data?.["Time Series (Daily)"] || {};
@@ -530,13 +469,6 @@ const fetchStockIntraday = async (symbol, rawInterval = "1d") => {
 
     return data;
 };
-
-
-
-
-
-
-
 
 module.exports = {
     fetchNews,

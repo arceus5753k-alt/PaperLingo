@@ -84,6 +84,7 @@ const GainerLoserCard = ({ stock, delay = 0 }) => {
               >
                 {stock.ticker}
               </Typography>
+
               <Typography
                 variant="body2"
                 color="text.secondary"
@@ -94,7 +95,9 @@ const GainerLoserCard = ({ stock, delay = 0 }) => {
                   ? ` · Vol ${Number(stock.volume).toLocaleString()}`
                   : ""}
               </Typography>
+
             </Box>
+
           </Box>
 
           <Chip
@@ -102,10 +105,13 @@ const GainerLoserCard = ({ stock, delay = 0 }) => {
             icon={
               isUp ? (
                 <ArrowUpwardRoundedIcon sx={{ fontSize: 16, color: `${chipColor} !important` }} />
+
               ) : isDown ? (
                 <ArrowDownwardRoundedIcon sx={{ fontSize: 16, color: `${chipColor} !important` }} />
+
               ) : (
                 <RemoveRoundedIcon sx={{ fontSize: 16, color: `${chipColor} !important` }} />
+
               )
             }
             sx={{
@@ -116,9 +122,13 @@ const GainerLoserCard = ({ stock, delay = 0 }) => {
               border: `1px solid ${chipColor}33`,
             }}
           />
+
         </CardContent>
+
       </Card>
+
     </motion.div>
+
   );
 };
 

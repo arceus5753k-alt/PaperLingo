@@ -13,9 +13,9 @@ import ListItemIcon, { listItemIconClasses } from '@mui/material/ListItemIcon';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import { useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux'; 
-import { clearUser } from '../../redux/UserSlice'; 
-import { removeToken, removeUserInfo } from '../../auth'; 
+import { useDispatch } from 'react-redux';
+import { clearUser } from '../../redux/UserSlice';
+import { removeToken, removeUserInfo } from '../../auth';
 
 const MenuItem = styled(MuiMenuItem)({
   margin: '2px 0',
@@ -32,12 +32,12 @@ function OptionsMenu({ showBadge = false }) {
   };
 
   const handleClose = () => {
-    setAnchorEl(null); 
-  }; 
+    setAnchorEl(null);
+  };
 
   const handleProfileClick = () => {
-    handleClose(); 
-    navigate('/profile'); 
+    handleClose();
+    navigate('/profile');
   };
 
   const handleLogout = () => {
@@ -65,7 +65,9 @@ function OptionsMenu({ showBadge = false }) {
         >
           <MoreVertRoundedIcon />
         </IconButton>
+
       </Badge>
+
       <Menu
         anchorEl={anchorEl}
         id="menu"
@@ -85,7 +87,8 @@ function OptionsMenu({ showBadge = false }) {
           },
         }}
       >
-        <MenuItem onClick={handleProfileClick}>Profile</MenuItem> 
+        <MenuItem onClick={handleProfileClick}>Profile</MenuItem>
+
         <Divider />
         <MenuItem
           onClick={handleLogout}
@@ -97,12 +100,17 @@ function OptionsMenu({ showBadge = false }) {
           }}
         >
           <ListItemText>Logout</ListItemText>
+
           <ListItemIcon>
             <LogoutRoundedIcon fontSize="small" />
           </ListItemIcon>
+
         </MenuItem>
+
       </Menu>
+
     </Fragment>
+
   );
 }
 

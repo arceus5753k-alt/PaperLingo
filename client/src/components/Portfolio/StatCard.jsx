@@ -16,6 +16,7 @@ function StatCard({ title, value, icon, valueColor, subtitle }) {
           >
             {title}
           </Typography>
+
           {icon && (
             <Box
               sx={{
@@ -30,6 +31,7 @@ function StatCard({ title, value, icon, valueColor, subtitle }) {
             >
               {icon}
             </Box>
+
           )}
         </Stack>
 
@@ -49,9 +51,12 @@ function StatCard({ title, value, icon, valueColor, subtitle }) {
           <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: "block" }}>
             {subtitle}
           </Typography>
+
         )}
       </CardContent>
+
     </Card>
+
   );
 }
 

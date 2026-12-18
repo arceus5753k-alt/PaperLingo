@@ -1,4 +1,4 @@
-// Small in-memory rate limiter. Counts reset when the server restarts.
+
 function rateLimit({ windowMs, max, keyOf = (req) => req.ip }) {
   const hits = new Map();
 

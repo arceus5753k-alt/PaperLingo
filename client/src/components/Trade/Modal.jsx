@@ -146,20 +146,26 @@ export default function Modal({
                 <Typography variant="body2" color="text.secondary">
                   {isBuy ? "Available Cash" : "Owned Shares"}
                 </Typography>
+
                 <Typography variant="body2" fontWeight={700}>
                   {isBuy
                     ? `$${safeBalance.toFixed(2)}`
                     : `${safeAvailable} shares`}
                 </Typography>
+
               </Stack>
+
               <Stack direction="row" justifyContent="space-between">
                 <Typography variant="body2" color="text.secondary">
                   Market Price
                 </Typography>
+
                 <Typography variant="body2" fontWeight={700}>
                   ${safePrice.toFixed(2)}
                 </Typography>
+
               </Stack>
+
             </Box>
 
             <Box>
@@ -170,6 +176,7 @@ export default function Modal({
               >
                 Select Quantity (Max: {maxQuantity})
               </Typography>
+
               <Stack
                 direction="row"
                 spacing={1.5}
@@ -204,6 +211,7 @@ export default function Modal({
                 >
                   <AddRoundedIcon />
                 </IconButton>
+
               </Stack>
 
               {maxQuantity > 0 && (
@@ -223,6 +231,7 @@ export default function Modal({
                         onClick={() => setQuantity(preset)}
                         variant={quantity === preset ? "filled" : "outlined"}
                       />
+
                     ))}
                   <Chip
                     label="Max"
@@ -230,7 +239,9 @@ export default function Modal({
                     onClick={() => setQuantity(maxQuantity)}
                     variant={quantity === maxQuantity ? "filled" : "outlined"}
                   />
+
                 </Stack>
+
               )}
             </Box>
 
@@ -243,12 +254,14 @@ export default function Modal({
               <Typography variant="body1" fontWeight={600}>
                 Estimated {isBuy ? "Cost" : "Proceeds"}
               </Typography>
+
               <Typography
                 variant="h5"
                 sx={{ fontWeight: 800, fontVariantNumeric: "tabular-nums" }}
               >
                 ${totalCost.toFixed(2)}
               </Typography>
+
             </Stack>
 
             {error && <Alert severity="error">{error}</Alert>}
@@ -262,6 +275,7 @@ export default function Modal({
               >
                 Cancel
               </Button>
+
               <Button
                 fullWidth
                 variant="contained"
@@ -271,9 +285,13 @@ export default function Modal({
               >
                 {submitting ? "Placing Order..." : `Confirm ${transactionType}`}
               </Button>
+
             </Stack>
+
           </Stack>
+
         </DialogContent>
+
       </Dialog>
 
       <Snackbar
@@ -289,7 +307,10 @@ export default function Modal({
         >
           {successMessage}
         </Alert>
+
       </Snackbar>
+
     </>
+
   );
 }

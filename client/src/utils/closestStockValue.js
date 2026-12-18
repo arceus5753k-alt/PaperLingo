@@ -24,8 +24,6 @@ export const closestStockValue = async (symbol, interval = "1d") => {
 
         const timeSeries = data["Time Series (Daily)"];
 
-        
-
         const latestDate = Object.keys(timeSeries).sort().at(-1);
 
         const latestData = timeSeries[latestDate];

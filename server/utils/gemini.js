@@ -1,6 +1,5 @@
 const { GoogleGenAI } = require("@google/genai");
 
-// Fast, verified models first so chat and quiz respond in ~1-2s instead of timing out.
 const MODELS = [
   process.env.GEMINI_MODEL,
   "gemini-3.1-flash-lite",
@@ -41,7 +40,6 @@ async function generateText({ contents, config = {}, timeoutMs = 8000 }) {
       lastError = error;
       console.error(`[AI] ${model} failed:`, error.message);
 
-      // A bad key fails for every model.
       if ([401, 403].includes(error.status) || /api key/i.test(error.message)) break;
     }
   }

@@ -80,7 +80,7 @@ const EarnPoints = () => {
     } finally {
       setPointsLoading(false);
     }
-  }, [dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dispatch]);
 
   const startQuiz = async () => {
     if (loading) return;
@@ -193,9 +193,11 @@ const EarnPoints = () => {
             >
               Market Knowledge Quiz
             </Typography>
+
             <Typography variant="body2" color="text.secondary">
               Sharpen your investing fundamentals and earn virtual trading cash
             </Typography>
+
           </Box>
 
           <Grid container spacing={2.5} alignItems="stretch">
@@ -234,9 +236,13 @@ const EarnPoints = () => {
                     >
                       {loading ? "Preparing Quiz..." : "Start AI Quiz"}
                     </Button>
+
                   </Box>
+
                 </CardContent>
+
               </Card>
+
             </Grid>
 
             <Grid item xs={12} md={5}>
@@ -245,9 +251,13 @@ const EarnPoints = () => {
                 balance={balance}
                 pointsLoading={pointsLoading}
               />
+
             </Grid>
+
           </Grid>
+
         </Box>
+
       ) : (
         <Box
           sx={{
@@ -267,12 +277,16 @@ const EarnPoints = () => {
                     color="success"
                     sx={{ mb: 1.5, fontWeight: 700 }}
                   />
+
                   <Typography variant="h2" sx={{ fontWeight: 800, mb: 0.5 }}>
                     You scored {score} / {questions.length}
+
                   </Typography>
+
                   <Typography variant="body2" color="text.secondary">
                     Review your answers below or start another AI quiz round.
                   </Typography>
+
                 </Box>
 
                 {correctAnswers.length > 0 && (
@@ -306,17 +320,20 @@ const EarnPoints = () => {
                                 fontSize="small"
                                 sx={{ mt: 0.25 }}
                               />
+
                             ) : (
                               <CancelRoundedIcon
                                 color="error"
                                 fontSize="small"
                                 sx={{ mt: 0.25 }}
                               />
+
                             )}
                             <Box>
                               <Typography variant="body1" fontWeight={600}>
                                 {idx + 1}. {q.question}
                               </Typography>
+
                               <Typography
                                 variant="body2"
                                 color={isRight ? "success.main" : "error.main"}
@@ -324,6 +341,7 @@ const EarnPoints = () => {
                               >
                                 Your answer: {q.options[picked] ?? "None"}
                               </Typography>
+
                               {!isRight && (
                                 <Typography
                                   variant="body2"
@@ -331,13 +349,18 @@ const EarnPoints = () => {
                                 >
                                   Correct answer: {q.options[correct]}
                                 </Typography>
+
                               )}
                             </Box>
+
                           </Stack>
+
                         </Box>
+
                       );
                     })}
                   </Stack>
+
                 )}
 
                 <Stack direction="row" justifyContent="center" spacing={2}>
@@ -352,17 +375,23 @@ const EarnPoints = () => {
                   >
                     Play Another Round
                   </Button>
+
                 </Stack>
+
               </CardContent>
+
             </Card>
+
           ) : (
             <QuizCard
               questions={questions}
               onFinish={handleQuizEnd}
               submitting={submittingQuiz}
             />
+
           )}
         </Box>
+
       )}
 
       <Snackbar
@@ -380,8 +409,11 @@ const EarnPoints = () => {
         >
           {snackbarMessage}
         </Alert>
+
       </Snackbar>
+
     </motion.div>
+
   );
 };
 

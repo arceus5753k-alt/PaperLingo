@@ -12,5 +12,4 @@ router.get("/transaction-history", protect, getTransactionHistory);
 router.get("/stock-balance", protect, getStockBalance);
 router.put("/add-transaction", protect, addTransaction);
 
-
 module.exports = router;

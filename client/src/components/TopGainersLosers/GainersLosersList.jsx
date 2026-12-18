@@ -66,16 +66,21 @@ const GainersLosersList = ({ data }) => {
         <Typography color="text.secondary" sx={{ py: 2 }}>
           No market mover data available right now.
         </Typography>
+
       ) : (
         <Grid container spacing={1.5}>
           {activeStocks.map((stock, index) => (
             <Grid item xs={12} md={6} key={`${value}-${stock.ticker || index}`}>
               <GainerLoserCard stock={stock} delay={index * 0.05} />
+
             </Grid>
+
           ))}
         </Grid>
+
       )}
     </Box>
+
   );
 };
 

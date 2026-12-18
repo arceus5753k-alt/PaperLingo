@@ -192,9 +192,11 @@ const Profile = () => {
               <div className="profile-banner-inner">
                 <div>
                   <h1>Hello, {name || "Trader"}!</h1>
+
                   <p>
                     Manage your personal profile details and avatar settings.
                   </p>
+
                 </div>
 
                 <div className="profile-actions">
@@ -223,6 +225,7 @@ const Profile = () => {
                       >
                         Cancel
                       </Button>
+
                       <Button
                         variant="contained"
                         disabled={saving}
@@ -238,10 +241,14 @@ const Profile = () => {
                       >
                         {saving ? "Saving..." : "Save Changes"}
                       </Button>
+
                     </>
+
                   )}
                 </div>
+
               </div>
+
             </div>
 
             <div className="profile-grid">
@@ -259,7 +266,9 @@ const Profile = () => {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                       />
+
                     </Grid>
+
                     <Grid item xs={12} sm={6}>
                       <TextField
                         {...fieldProps}
@@ -267,7 +276,9 @@ const Profile = () => {
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                       />
+
                     </Grid>
+
                     <Grid item xs={12} sm={6}>
                       <TextField
                         {...fieldProps}
@@ -277,7 +288,9 @@ const Profile = () => {
                         inputProps={{ min: 1, max: 120 }}
                         onChange={(e) => setAge(e.target.value)}
                       />
+
                     </Grid>
+
                     <Grid item xs={12} sm={6}>
                       <TextField
                         fullWidth
@@ -291,9 +304,13 @@ const Profile = () => {
                           },
                         }}
                       />
+
                     </Grid>
+
                   </Grid>
+
                 </CardContent>
+
               </Card>
 
               <Card>
@@ -317,6 +334,7 @@ const Profile = () => {
                       <label htmlFor="file-upload" className="profile-avatar-overlay">
                         <CameraAltRoundedIcon />
                       </label>
+
                     )}
                     <input
                       type="file"
@@ -326,14 +344,17 @@ const Profile = () => {
                       disabled={!isEditable || saving}
                       onChange={handleFileChange}
                     />
+
                   </div>
 
                   <Typography variant="h5" fontWeight={700}>
                     {name || "PaperLingo Trader"}
                   </Typography>
+
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
                     @{username || "trader"}
                   </Typography>
+
                   {isEditable && (
                     <Button
                       component="label"
@@ -344,12 +365,18 @@ const Profile = () => {
                     >
                       Change Photo
                     </Button>
+
                   )}
                 </CardContent>
+
               </Card>
+
             </div>
+
           </div>
+
         </Box>
+
       </Box>
 
       <Snackbar
@@ -369,8 +396,11 @@ const Profile = () => {
         >
           {notice.message}
         </Alert>
+
       </Snackbar>
+
     </>
+
   );
 };
 

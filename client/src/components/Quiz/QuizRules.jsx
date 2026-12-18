@@ -17,20 +17,26 @@ const QuizRules = () => {
       <Typography variant="h4" sx={{ mb: 1.5 }}>
         How the Quiz Works
       </Typography>
+
       <List disablePadding>
         {RULES.map((rule) => (
           <ListItem key={rule} disableGutters sx={{ py: 0.5 }}>
             <ListItemIcon sx={{ minWidth: 32, color: theme.palette.primary.main }}>
               <CheckCircleOutlineRoundedIcon fontSize="small" />
             </ListItemIcon>
+
             <ListItemText
               primary={rule}
               primaryTypographyProps={{ variant: "body1", color: "text.secondary" }}
             />
+
           </ListItem>
+
         ))}
       </List>
+
     </Box>
+
   );
 };
 

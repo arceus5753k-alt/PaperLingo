@@ -67,8 +67,6 @@ export default function VerifyOTP() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  
-
   const email = (
     location.state?.email ||
     sessionStorage.getItem("pendingVerifyEmail") ||
@@ -84,23 +82,17 @@ export default function VerifyOTP() {
   const [verified, setVerified] = useState(false);
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
 
-  
-
   useEffect(() => {
     if (cooldown <= 0) return undefined;
     const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  
-
   useEffect(() => {
     if (!verified) return undefined;
     const timer = setTimeout(() => navigate("/signin", { replace: true }), 2000);
     return () => clearTimeout(timer);
   }, [verified, navigate]);
-
-  
 
   if (!email) {
     return <Navigate to="/signup" replace />;
@@ -184,8 +176,10 @@ export default function VerifyOTP() {
         >
           {verified ? (
             <VerifiedUser sx={{ fontSize: 29 }} />
+
           ) : (
             <MarkEmailRead sx={{ fontSize: 29 }} />
+
           )}
         </Box>
 
@@ -206,11 +200,13 @@ export default function VerifyOTP() {
           <Alert severity="success" sx={{ mb: 2, borderRadius: 2, overflowWrap: "anywhere" }}>
             {message}
           </Alert>
+
         )}
         {error && (
           <Alert severity="error" sx={{ mb: 2, borderRadius: 2, overflowWrap: "anywhere" }}>
             {error}
           </Alert>
+
         )}
 
         {!verified && (
@@ -245,6 +241,7 @@ export default function VerifyOTP() {
               >
                 {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
               </Button>
+
             </Box>
 
             <Button
@@ -256,7 +253,9 @@ export default function VerifyOTP() {
             >
               {loading ? <CircularProgress size={22} color="inherit" /> : "Verify email"}
             </Button>
+
           </Box>
+
         )}
 
         {verified ? (
@@ -269,6 +268,7 @@ export default function VerifyOTP() {
           >
             Go to sign in
           </Button>
+
         ) : (
           <Button
             component={Link}
@@ -278,8 +278,11 @@ export default function VerifyOTP() {
           >
             Back to sign up
           </Button>
+
         )}
       </Box>
+
     </Box>
+
   );
 }

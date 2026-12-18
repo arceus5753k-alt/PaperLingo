@@ -1,8 +1,7 @@
-require("dotenv").config(); 
+require("dotenv").config();
 const mongoose = require("mongoose");
-const Transaction = require("./models/transaction"); 
-const User = require("./models/user"); 
-
+const Transaction = require("./models/transaction");
+const User = require("./models/user");
 
 async function createTransaction() {
     try {
@@ -19,7 +18,7 @@ async function createTransaction() {
 
         const quantity = 5;
         const pricePerShare = 4422;
-        const totalTransactionValue = quantity * pricePerShare; 
+        const totalTransactionValue = quantity * pricePerShare;
 
         const newTransaction = new Transaction({
             userId: user._id,
@@ -27,7 +26,7 @@ async function createTransaction() {
             transactionType: "Sell",
             quantity: quantity,
             pricePerShare: pricePerShare,
-            totalTransactionValue: totalTransactionValue, 
+            totalTransactionValue: totalTransactionValue,
         });
 
         await newTransaction.save();

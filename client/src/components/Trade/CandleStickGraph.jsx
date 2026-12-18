@@ -171,7 +171,7 @@ const CandleStickGraph = ({
       chartRef.current = null;
       seriesRef.current = null;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const chart = chartRef.current;
@@ -257,11 +257,15 @@ const CandleStickGraph = ({
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 {symbol ? `${symbol} Candlestick` : "Price History"}
               </Typography>
+
               {loading && <CircularProgress size={16} />}
+
             </Stack>
+
             <Typography variant="caption" color="text.secondary">
               {activeMeta.desc} · Scroll to zoom, drag to pan
             </Typography>
+
           </Box>
 
           <Stack direction="row" alignItems="center" spacing={1}>
@@ -294,8 +298,10 @@ const CandleStickGraph = ({
                   <ToggleButton key={tf.value} value={tf.value}>
                     {tf.label}
                   </ToggleButton>
+
                 ))}
               </ToggleButtonGroup>
+
             )}
 
             <Tooltip title="Reset zoom">
@@ -307,8 +313,11 @@ const CandleStickGraph = ({
               >
                 <FitScreenRoundedIcon fontSize="small" />
               </IconButton>
+
             </Tooltip>
+
           </Stack>
+
         </Stack>
 
         {displayOhlc && (
@@ -328,26 +337,35 @@ const CandleStickGraph = ({
               <strong style={{ color: isUp ? "#10b981" : "#f43f5e" }}>
                 ${displayOhlc.open.toFixed(2)}
               </strong>
+
             </span>
+
             <span>
               H{" "}
               <strong style={{ color: isUp ? "#10b981" : "#f43f5e" }}>
                 ${displayOhlc.high.toFixed(2)}
               </strong>
+
             </span>
+
             <span>
               L{" "}
               <strong style={{ color: isUp ? "#10b981" : "#f43f5e" }}>
                 ${displayOhlc.low.toFixed(2)}
               </strong>
+
             </span>
+
             <span>
               C{" "}
               <strong style={{ color: isUp ? "#10b981" : "#f43f5e" }}>
                 ${displayOhlc.close.toFixed(2)}
               </strong>
+
             </span>
+
           </Stack>
+
         )}
 
         <Box
@@ -377,11 +395,16 @@ const CandleStickGraph = ({
                   ? "Loading chart data..."
                   : "No chart data available."}
               </Typography>
+
             </Box>
+
           )}
         </Box>
+
       </CardContent>
+
     </Card>
+
   );
 };
 

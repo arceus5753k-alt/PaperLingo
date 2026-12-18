@@ -57,10 +57,13 @@ export default function SideMenuMobile() {
             }}
           >
             <ShowChart sx={{ fontSize: 19 }} />
+
           </Box>
+
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             PaperLingo
           </Typography>
+
         </Stack>
 
         <Divider />
@@ -84,6 +87,7 @@ export default function SideMenuMobile() {
                   <ListItemIcon sx={{ color: "inherit", minWidth: 38 }}>
                     {item.icon}
                   </ListItemIcon>
+
                   <ListItemText
                     primary={item.label}
                     primaryTypographyProps={{
@@ -91,8 +95,11 @@ export default function SideMenuMobile() {
                       color: active ? theme.palette.text.primary : "inherit",
                     }}
                   />
+
                 </ListItemButton>
+
               </ListItem>
+
             );
           })}
         </List>
@@ -127,17 +134,24 @@ export default function SideMenuMobile() {
           >
             {initials}
           </Avatar>
+
           <Box sx={{ mr: "auto", minWidth: 0 }}>
             <Typography variant="body2" noWrap sx={{ fontWeight: 700 }}>
               {userInfo ? userInfo.name : "Guest"}
             </Typography>
+
             <Typography variant="caption" noWrap sx={{ color: "text.secondary", display: "block" }}>
               {userInfo ? userInfo.email : ""}
             </Typography>
+
           </Box>
+
           <OptionsMenu />
         </Stack>
+
       </Stack>
+
     </Drawer>
+
   );
 }

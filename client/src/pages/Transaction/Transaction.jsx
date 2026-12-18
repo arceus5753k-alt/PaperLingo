@@ -51,6 +51,7 @@ const Transaction = () => {
         <Typography variant="body2" sx={{ fontFamily: "monospace", fontWeight: 600 }}>
           {params.value}
         </Typography>
+
       ),
     },
     {
@@ -60,6 +61,7 @@ const Transaction = () => {
       minWidth: 100,
       renderCell: (params) => (
         <Typography sx={{ fontWeight: 700 }}>{params.value}</Typography>
+
       ),
     },
     {
@@ -81,6 +83,7 @@ const Transaction = () => {
                 : "rgba(244, 63, 94, 0.14)",
             }}
           />
+
         );
       },
     },
@@ -101,6 +104,7 @@ const Transaction = () => {
         <Typography sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
           ${Number(params.value || 0).toFixed(2)}
         </Typography>
+
       ),
     },
     {
@@ -127,9 +131,11 @@ const Transaction = () => {
           <Typography variant="h2" sx={{ fontSize: { xs: "1.5rem", sm: "1.85rem" } }}>
             Transaction History
           </Typography>
+
           <Typography variant="body2" color="text.secondary">
             Complete ledger of your simulated market orders
           </Typography>
+
         </Box>
 
         <Stack direction="row" spacing={1}>
@@ -141,6 +147,7 @@ const Transaction = () => {
               bgcolor: "rgba(16, 185, 129, 0.12)",
             }}
           />
+
           <Chip
             label={`${sellCount} Sells`}
             sx={{
@@ -148,13 +155,16 @@ const Transaction = () => {
               bgcolor: "rgba(244, 63, 94, 0.12)",
             }}
           />
+
         </Stack>
+
       </Box>
 
       {error && (
         <Typography color="error" sx={{ mb: 2 }}>
           {error}
         </Typography>
+
       )}
 
       <Card>
@@ -182,9 +192,13 @@ const Transaction = () => {
               },
             }}
           />
+
         </CardContent>
+
       </Card>
+
     </Box>
+
   );
 };
 

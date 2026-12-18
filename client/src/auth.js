@@ -13,12 +13,12 @@ export const removeToken = () => {
 };
 
 export const storeUserInfo = (userInfo) => {
-  Cookies.set("userInfo", JSON.stringify(userInfo), { expires: 1 }); 
+  Cookies.set("userInfo", JSON.stringify(userInfo), { expires: 1 });
 };
 
 export const getUserInfo = () => {
   const userInfo = Cookies.get("userInfo");
-  return userInfo ? JSON.parse(userInfo) : null; 
+  return userInfo ? JSON.parse(userInfo) : null;
 };
 
 export const removeUserInfo = () => {

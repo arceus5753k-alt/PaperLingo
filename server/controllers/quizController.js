@@ -261,10 +261,8 @@ const generateQuizQuestions = async (req, res) => {
             }
         }
 
-        // Warm the next AI quiz in the background so subsequent starts are instant.
         refillQuizBuffer();
 
-        // Answers stay on the server until the quiz is submitted.
         await User.updateOne(
             { _id: req.user._id },
             { $set: { quizAnswers: questions.map((q) => q.answer) } }
@@ -290,7 +288,6 @@ const convertPoints = async (req, res) => {
             return res.status(400).json({ message: "Quiz answers are required." });
         }
 
-        // Reading and clearing in one step means a quiz can be rewarded only once.
         const before = await User.findOneAndUpdate(
             { _id: req.user._id, "quizAnswers.0": { $exists: true } },
             { $set: { quizAnswers: [] } },

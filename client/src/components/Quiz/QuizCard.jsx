@@ -72,9 +72,11 @@ const QuizCard = ({ questions, onFinish, submitting = false }) => {
           >
             Question {currentQuestion + 1} of {questions.length}
           </Typography>
+
           <Typography variant="caption" color="text.secondary">
             {Math.round(((currentQuestion + 1) / questions.length) * 100)}%
           </Typography>
+
         </Stack>
 
         <LinearProgress
@@ -147,10 +149,13 @@ const QuizCard = ({ questions, onFinish, submitting = false }) => {
                 >
                   {String.fromCharCode(65 + index)}
                 </Box>
+
                 <Typography variant="body1" sx={{ fontWeight: isSelected ? 600 : 500 }}>
                   {choice}
                 </Typography>
+
               </Button>
+
             );
           })}
         </Stack>
@@ -189,9 +194,13 @@ const QuizCard = ({ questions, onFinish, submitting = false }) => {
               ? "Finish Quiz"
               : "Next Question"}
           </Button>
+
         </Box>
+
       </CardContent>
+
     </Card>
+
   );
 };
 

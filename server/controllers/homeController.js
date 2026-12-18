@@ -27,13 +27,6 @@ const isCacheExpired = (lastFetchTime, expiryTime) => {
     return Date.now() - lastFetchTime > expiryTime;
 };
 
-
-
-
-
-
-
-
 const getNews = async (req, res) => {
     if (
         !newsCache.articles.length ||
@@ -61,13 +54,6 @@ const getNews = async (req, res) => {
 
     return res.json(newsCache.articles);
 };
-
-
-
-
-
-
-
 
 const getTopGainersLosers = async (req, res) => {
     if (
@@ -112,13 +98,6 @@ const getTopGainersLosers = async (req, res) => {
     });
 };
 
-
-
-
-
-
-
-
 const searchStocks = async (req, res) => {
     try {
         const keyword =
@@ -152,13 +131,6 @@ const searchStocks = async (req, res) => {
     }
 };
 
-
-
-
-
-
-
-
 const getStockIntraday = async (req, res) => {
     try {
         const symbol =
@@ -191,13 +163,6 @@ const getStockIntraday = async (req, res) => {
         });
     }
 };
-
-
-
-
-
-
-
 
 module.exports = {
     getNews,

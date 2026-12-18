@@ -111,15 +111,20 @@ const ChatBot = ({ onClose }) => {
             }}
           >
             <AutoAwesomeRoundedIcon sx={{ fontSize: 18 }} />
+
           </Box>
+
           <Box>
             <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", lineHeight: 1.2 }}>
               PaperLingo AI
             </Typography>
+
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
               Instant trading &amp; finance tutor
             </Typography>
+
           </Box>
+
         </Box>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
@@ -133,16 +138,21 @@ const ChatBot = ({ onClose }) => {
               >
                 <DeleteOutlineRoundedIcon fontSize="small" />
               </IconButton>
+
             </Tooltip>
+
           )}
           {onClose && (
             <Tooltip title="Close">
               <IconButton size="small" onClick={onClose} aria-label="Close chat">
                 <CloseRoundedIcon fontSize="small" />
               </IconButton>
+
             </Tooltip>
+
           )}
         </Box>
+
       </Box>
 
       <Stack
@@ -157,6 +167,7 @@ const ChatBot = ({ onClose }) => {
             <Typography sx={{ fontWeight: 700, mb: 0.5 }}>
               How can I help you learn today?
             </Typography>
+
             <Typography
               variant="body2"
               color="text.secondary"
@@ -164,6 +175,7 @@ const ChatBot = ({ onClose }) => {
             >
               Ask about stocks, chart patterns, risk management, or orders.
             </Typography>
+
             <Stack spacing={1} alignItems="center">
               {QUICK_PROMPTS.map((prompt) => (
                 <Chip
@@ -182,11 +194,15 @@ const ChatBot = ({ onClose }) => {
                     },
                   }}
                 />
+
               ))}
             </Stack>
+
           </Box>
+
         ) : (
           <ChatHistory chatHistory={chatHistory} />
+
         )}
 
         {isLoading && (
@@ -207,13 +223,17 @@ const ChatBot = ({ onClose }) => {
             }}
           >
             <CircularProgress size={16} />
+
             <Typography variant="caption" color="text.secondary">
               Thinking...
             </Typography>
+
           </Box>
+
         )}
 
         <div ref={chatEndRef} />
+
       </Stack>
 
       <Divider />
@@ -264,8 +284,11 @@ const ChatBot = ({ onClose }) => {
         >
           <SendRoundedIcon fontSize="small" />
         </IconButton>
+
       </Stack>
+
     </Box>
+
   );
 };
 

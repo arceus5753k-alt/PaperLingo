@@ -25,19 +25,15 @@ function generateToken(user) {
   );
 }
 
-// True if a code was sent for this account in the last 30 seconds.
 function sentRecently(expires) {
   return Boolean(expires) && Date.now() < expires.getTime() - OTP_TTL_MS + RESEND_COOLDOWN_MS;
 }
 
-// type is "verify" or "reset"
 function otpFields(type) {
   const prefix = type === "verify" ? "verificationOTP" : "resetOTP";
   return { code: prefix, expires: `${prefix}Expires`, attempts: `${prefix}Attempts` };
 }
 
-// Saves a new code and emails it. If the email fails, the code is cleared
-// so the user can retry immediately.
 async function issueOTP(user, type) {
   const fields = otpFields(type);
   const otp = generateOTP();
@@ -57,8 +53,6 @@ async function issueOTP(user, type) {
   }
 }
 
-// Counts the attempt in a single database operation, so parallel requests
-// cannot get more than MAX_OTP_ATTEMPTS guesses. Returns the user or null.
 async function checkOTP(email, otp, type) {
   const fields = otpFields(type);
 
@@ -117,7 +111,7 @@ const registerUser = async (req, res) => {
     const usernameOwner = await User.findOne({ username: cleanUsername });
 
     if (usernameOwner && usernameOwner.email !== normalizedEmail) {
-      // Free a username held by a signup that was never verified.
+
       const abandoned =
         !usernameOwner.isVerified &&
         usernameOwner.verificationOTPExpires &&
@@ -137,7 +131,6 @@ const registerUser = async (req, res) => {
       password: await bcrypt.hash(password, 10),
     };
 
-    // An unverified account is updated with the latest details and password.
     const isNewUser = !existingEmail;
     const user =
       existingEmail ||
@@ -151,7 +144,7 @@ const registerUser = async (req, res) => {
       try {
         await issueOTP(user, "verify");
       } catch (mailError) {
-        // Avoid leaving orphan unverified users if the initial email fails.
+
         if (isNewUser && user._id) {
           await User.deleteOne({ _id: user._id, isVerified: false }).catch(() => {});
         }

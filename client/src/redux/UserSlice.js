@@ -30,11 +30,11 @@ const userSlice = createSlice({
         setUser: (state, action) => {
             state.userInfo = action.payload;
             try {
-                // Store in localStorage so large base64 avatars do not overflow 4KB cookie limits.
+
                 localStorage.setItem("user", JSON.stringify(action.payload));
                 Cookies.remove("userInfo");
             } catch {
-                // Ignore storage quota errors if avatar is very large.
+
             }
         },
         clearUser: (state) => {

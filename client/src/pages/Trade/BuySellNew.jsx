@@ -67,7 +67,7 @@ const BuySellNew = () => {
         dispatch(setUser(data));
       }
     } catch {
-      // Keep existing balance if refresh fails.
+
     }
   }, [dispatch]);
 
@@ -146,6 +146,7 @@ const BuySellNew = () => {
                       color: theme.palette.primary.main,
                     }}
                   />
+
                   <Typography variant="h3" sx={{ mb: 0.5 }}>
                     {selectedStock.name || selectedStock.symbol}
                   </Typography>
@@ -153,11 +154,14 @@ const BuySellNew = () => {
                   {isBusy ? (
                     <Box sx={{ py: 4, display: "flex", justifyContent: "center" }}>
                       <CircularProgress size={30} />
+
                     </Box>
+
                   ) : errorMessage ? (
                     <Alert severity="error" sx={{ mt: 2 }}>
                       {errorMessage}
                     </Alert>
+
                   ) : (
                     <Stack spacing={1.5} sx={{ mt: 2.5 }}>
                       <Box
@@ -171,6 +175,7 @@ const BuySellNew = () => {
                         <Typography variant="caption" color="text.secondary">
                           Latest Closing Price
                         </Typography>
+
                         <Typography
                           variant="h2"
                           sx={{
@@ -180,26 +185,33 @@ const BuySellNew = () => {
                         >
                           {stockPrice > 0 ? `$${stockPrice.toFixed(2)}` : "Unavailable"}
                         </Typography>
+
                       </Box>
 
                       <Stack direction="row" justifyContent="space-between">
                         <Typography variant="body2" color="text.secondary">
                           Shares Owned
                         </Typography>
+
                         <Typography variant="body2" fontWeight={700}>
                           {stockDetails?.totalQuantity || 0}
                         </Typography>
+
                       </Stack>
 
                       <Stack direction="row" justifyContent="space-between">
                         <Typography variant="body2" color="text.secondary">
                           Available Cash
                         </Typography>
+
                         <Typography variant="body2" fontWeight={700}>
                           ${balance.toFixed(2)}
                         </Typography>
+
                       </Stack>
+
                     </Stack>
+
                   )}
                 </Box>
 
@@ -235,9 +247,13 @@ const BuySellNew = () => {
                   >
                     Sell
                   </Button>
+
                 </Stack>
+
               </CardContent>
+
             </Card>
+
           </Grid>
 
           <Grid item xs={12} lg={8}>
@@ -249,8 +265,11 @@ const BuySellNew = () => {
               loading={loadingPrice}
               error={errorMessage}
             />
+
           </Grid>
+
         </Grid>
+
       )}
 
       <Modal
@@ -263,7 +282,9 @@ const BuySellNew = () => {
         transactionType={transactionType}
         availableQuantity={stockDetails?.totalQuantity || 0}
       />
+
     </Stack>
+
   );
 };
 

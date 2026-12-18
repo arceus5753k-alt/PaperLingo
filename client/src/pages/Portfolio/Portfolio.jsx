@@ -150,9 +150,11 @@ const Portfolio = () => {
           <Typography variant="h2" sx={{ fontSize: { xs: "1.5rem", sm: "1.85rem" } }}>
             Portfolio Overview
           </Typography>
+
           <Typography variant="body2" color="text.secondary">
             Real-time snapshot of your virtual holdings and cash balance
           </Typography>
+
         </Box>
 
         <Button
@@ -166,6 +168,7 @@ const Portfolio = () => {
         >
           Trade Stocks
         </Button>
+
       </Box>
 
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
@@ -179,8 +182,10 @@ const Portfolio = () => {
                 portfolioData.length === 1 ? "" : "s"
               }`}
             />
+
           ) : (
             <Skeleton variant="rounded" height={124} sx={{ borderRadius: 4 }} />
+
           )}
         </Grid>
 
@@ -195,6 +200,7 @@ const Portfolio = () => {
             />
           ) : (
             <Skeleton variant="rounded" height={124} sx={{ borderRadius: 4 }} />
+
           )}
         </Grid>
 
@@ -208,21 +214,29 @@ const Portfolio = () => {
             />
           ) : (
             <Skeleton variant="rounded" height={124} sx={{ borderRadius: 4 }} />
+
           )}
         </Grid>
+
       </Grid>
 
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         <Grid item xs={12} lg={8}>
           <PageViewsBarChart rows={portfolioData} />
+
         </Grid>
+
         <Grid item xs={12} lg={4}>
           <UserStockshare portfolioData={portfolioData} />
+
         </Grid>
+
       </Grid>
 
       <PortfolioTable rows={portfolioData} />
+
     </Box>
+
   );
 };
 

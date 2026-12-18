@@ -128,9 +128,11 @@ function SignUp() {
             >
               <ShowChart />
             </Box>
+
             <Typography sx={{ fontWeight: 800, fontSize: 18 }}>
               PaperLingo
             </Typography>
+
           </Box>
 
           <Button
@@ -142,6 +144,7 @@ function SignUp() {
           >
             Home
           </Button>
+
         </Box>
 
         <Typography
@@ -150,6 +153,7 @@ function SignUp() {
         >
           Create your account
         </Typography>
+
         <Typography sx={{ color: "#94a3b8", fontSize: 14, mb: 3 }}>
           Claim $10,000 in virtual cash and start paper trading risk-free.
         </Typography>
@@ -158,6 +162,7 @@ function SignUp() {
           <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2.5 }}>
             {error}
           </Alert>
+
         )}
 
         <Box
@@ -188,7 +193,9 @@ function SignUp() {
                 disabled={loading}
                 sx={inputStyle}
               />
+
             </Grid>
+
             <Grid item xs={12} sm={5}>
               <TextField
                 label="Age"
@@ -202,7 +209,9 @@ function SignUp() {
                 disabled={loading}
                 sx={inputStyle}
               />
+
             </Grid>
+
           </Grid>
 
           <TextField
@@ -243,7 +252,9 @@ function SignUp() {
                   >
                     {showPassword ? <VisibilityOff /> : <Visibility />}
                   </IconButton>
+
                 </InputAdornment>
+
               ),
             }}
           />
@@ -272,6 +283,7 @@ function SignUp() {
               "Create Free Account"
             )}
           </Button>
+
         </Box>
 
         <Typography
@@ -289,9 +301,13 @@ function SignUp() {
           >
             Sign in
           </Link>
+
         </Typography>
+
       </Box>
+
     </Box>
+
   );
 }
 

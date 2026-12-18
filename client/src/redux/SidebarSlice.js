@@ -3,7 +3,7 @@ import { createSlice } from '@reduxjs/toolkit';
 const SidebarSlice = createSlice({
   name: 'sidebar',
   initialState: {
-    isOpen: true, 
+    isOpen: true,
   },
   reducers: {
     toggleSidebar: (state) => {

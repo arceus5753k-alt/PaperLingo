@@ -5,7 +5,7 @@ const getInitialMode = () => {
     const saved = localStorage.getItem("themeMode");
     if (saved === "light" || saved === "dark") return saved;
   } catch {
-    // Ignore storage errors.
+
   }
   return "dark";
 };
@@ -21,7 +21,7 @@ const darkModeSlice = createSlice({
       try {
         localStorage.setItem("themeMode", state.mode);
       } catch {
-        // Ignore storage errors.
+
       }
     },
   },

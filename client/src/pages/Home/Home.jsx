@@ -45,9 +45,11 @@ const Home = () => {
             <Typography variant="h2" sx={{ fontSize: { xs: "1.45rem", sm: "1.85rem" }, mb: 0.5 }}>
               Welcome back{userInfo?.name ? `, ${userInfo.name.split(" ")[0]}` : ""}
             </Typography>
+
             <Typography variant="body1" color="text.secondary">
               Track live market movers, read financial headlines, and practice zero-risk trades.
             </Typography>
+
           </Box>
 
           <Stack direction="row" flexWrap="wrap" gap={1.25}>
@@ -63,6 +65,7 @@ const Home = () => {
             >
               Trade Now
             </Button>
+
             <Button
               variant="outlined"
               startIcon={<EmojiEventsIcon />}
@@ -71,6 +74,7 @@ const Home = () => {
             >
               Take AI Quiz
             </Button>
+
             <Button
               variant="outlined"
               startIcon={<AnalyticsRoundedIcon />}
@@ -79,8 +83,11 @@ const Home = () => {
             >
               Portfolio
             </Button>
+
           </Stack>
+
         </CardContent>
+
       </Card>
 
       <Box sx={{ width: "100%", minWidth: 0, mb: 4 }}>
@@ -90,7 +97,9 @@ const Home = () => {
       <Box sx={{ width: "100%", minWidth: 0 }}>
         <News />
       </Box>
+
     </motion.div>
+
   );
 };
 

@@ -13,11 +13,9 @@ const chatRoutes = require("./routes/chatRoutes");
 
 const app = express();
 
-// Render sits behind a proxy; this gives the real visitor IP to the rate limiter.
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 
-// CORS configuration
 const envOrigins = (process.env.CLIENT_URL || "")
     .split(",")
     .map((origin) => origin.trim())
@@ -34,12 +32,11 @@ const allowedOrigins = [
 app.use(
     cors({
         origin: function (origin, callback) {
-            // Allow requests without an Origin header.
+
             if (!origin) {
                 return callback(null, true);
             }
 
-            // Allow the known production domain and matching Vercel previews.
             const isAllowed =
                 allowedOrigins.includes(origin) ||
                 /^https:\/\/paper-lingo-[a-z0-9-]+-arceus5753k-alts-projects\.vercel\.app$/.test(
@@ -72,11 +69,9 @@ app.use(
     })
 );
 
-// Request body parsing
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/home", homeRoutes);
 app.use("/api/portfolio", portfolioRoutes);
@@ -84,7 +79,6 @@ app.use("/api/transaction", transactionRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/chat", chatRoutes);
 
-// Health check
 app.get("/", (req, res) => {
     res.json({
         status: "ok",
@@ -99,7 +93,6 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// Error handling
 app.use((err, req, res, next) => {
     if (err.type === "entity.too.large" || err.status === 413) {
         return res.status(413).json({
@@ -115,7 +108,6 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Start server after connecting to MongoDB
 const PORT = process.env.PORT || 8000;
 
 if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
@@ -136,7 +128,7 @@ mongoose
     })
     .catch((error) => {
         console.error("MongoDB connection error:", error);
-        // Exit so the hosting dashboard shows the failure immediately.
+
         process.exit(1);
     });
 

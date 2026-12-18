@@ -59,6 +59,7 @@ export default function Header() {
               }}
             >
               <MenuIcon sx={{ fontSize: 22 }} />
+
             </IconButton>
 
             <Box
@@ -83,7 +84,9 @@ export default function Header() {
                 }}
               >
                 <ShowChart sx={{ fontSize: 19 }} />
+
               </Box>
+
               <Typography
                 variant="h5"
                 component="div"
@@ -91,6 +94,7 @@ export default function Header() {
               >
                 PaperLingo
               </Typography>
+
               <Chip
                 label="SIMULATOR"
                 size="small"
@@ -104,7 +108,9 @@ export default function Header() {
                   color: theme.palette.primary.main,
                 }}
               />
+
             </Box>
+
           </Box>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -132,6 +138,7 @@ export default function Header() {
                   }`,
                 }}
               />
+
             )}
 
             <Tooltip
@@ -152,14 +159,22 @@ export default function Header() {
               >
                 {theme.palette.mode === "dark" ? (
                   <LightModeOutlined sx={{ fontSize: 20 }} />
+
                 ) : (
                   <DarkModeOutlined sx={{ fontSize: 20 }} />
+
                 )}
               </IconButton>
+
             </Tooltip>
+
           </Box>
+
         </Toolbar>
+
       </AppBar>
+
     </Box>
+
   );
 }
