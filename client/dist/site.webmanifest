@@ -1,0 +1,19 @@
+{
+  "name": "PaperLingo",
+  "short_name": "PaperLingo",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#7c5cfa",
+  "background_color": "#070913",
+  "display": "standalone"
+}

@@ -108,28 +108,28 @@ app.use((err, req, res, next) => {
     });
 });
 
-const PORT = process.env.PORT || 8000;
+const PORT = Number(process.env.PORT) || 8000;
 
 if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
     console.error("Missing required environment variables (MONGO_URI or JWT_SECRET).");
     process.exit(1);
 }
 
+if (require.main === module) {
+    app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server started on port: ${PORT}`);
+    });
+}
+
 mongoose
-    .connect(process.env.MONGO_URI)
+    .connect(process.env.MONGO_URI, {
+        serverSelectionTimeoutMS: 10000,
+    })
     .then(() => {
         console.log("DB Connected");
-
-        if (require.main === module) {
-            app.listen(PORT, () => {
-                console.log(`Server started on port: ${PORT}`);
-            });
-        }
     })
     .catch((error) => {
-        console.error("MongoDB connection error:", error);
-
-        process.exit(1);
+        console.error("MongoDB connection error:", error.message);
     });
 
 module.exports = app;
